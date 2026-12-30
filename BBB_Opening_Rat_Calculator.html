@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#075650">
+<title>BBB Opening 실험 프로토콜 · Minseok Koo · 오프라인</title>
+<style id="calculator-style">
+:root{color-scheme:light;--ink:#152f35;--slate:#526970;--line:#dce6e7;--green:#007865;--bg:#f4f8f8;--edge:22px;font-family:Inter,"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd,fieldset{margin:0}
+body{min-height:100vh;line-height:1.5;word-break:keep-all;letter-spacing:-.025em}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation;user-select:none}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #15a58e;outline-offset:4px}
+button:disabled{opacity:.5;cursor:default}svg{display:block;flex:none}button svg,.ico{width:1.2rem;height:1.2rem;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke:currentColor;fill:none}
+button{transition:background-color .14s ease,box-shadow .14s ease,border-color .14s ease}
+button:active:not(:disabled){transform:translateY(1px)}
+[hidden]{display:none!important}
+input,output,.numeric,dd,.math{font-variant-numeric:tabular-nums lining-nums}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}input[type=number]{appearance:textfield;-moz-appearance:textfield}
+.wrap{width:min(1080px,calc(100% - 96px));margin:auto}
+.bar{background:white;border-bottom:1px solid #e1e9e9}
+.bar .wrap,.brand,.brand-title,.action,.top,.actions,.weight-edit,.weight-set,.hero,.card-top,.data-pair,.support,.modal-head,.modal-btns,.section-label,.entry,.inline-note,.checkline{display:flex;align-items:center}
+.bar .wrap,.top,.hero,.data-pair,.support,.modal-head,.modal-btns{justify-content:space-between}
+.bar .wrap{height:76px}
+.brand{gap:18px}
+.brand-title{gap:11px;font-size:1.25rem;letter-spacing:-.045em;font-weight:740}
+.logo{width:38px;height:38px}
+.context{border-left:1px solid #d3dede;padding-left:18px;line-height:1.2;font-size:.97rem;color:#60757a;font-weight:520;letter-spacing:-.01em}
+.action{justify-content:center;gap:8px;white-space:nowrap;font-weight:600;font-size:.94rem;color:#435b62;min-height:42px;border-radius:11px;padding:0 14px}
+.action:hover:not(:disabled),summary:hover,.clear:hover{color:#006e5d;background:#e9f2f0}
+.outline{background:white;border:1px solid #d4dfe0;box-shadow:0 1px 2px #21494e06}
+.primary{background:var(--green);color:white;border:1px solid #006d5d;padding:0 18px;box-shadow:0 2px 3px #073e3912}
+.primary:hover:not(:disabled){background:#006854;color:white}
+.settings.changed{background:#e5f6ef;border-color:#abdbcd;color:#006b59}
+.main{padding:38px 0 44px}
+.top{margin-bottom:23px;gap:10px}
+.actions{gap:8px}
+h1{font-size:clamp(1.9rem,3.1vw,2.25rem);font-weight:740;line-height:1.3;letter-spacing:-.054em}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(109deg,#094943 0%,#075b54 56%,#09746a 100%);color:white;border-radius:var(--edge);min-height:240px;box-shadow:0 5px 14px #133e4309}
+.hero:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse 37% 118% at 82% 68%,#5ed3ac30,transparent 100%)}
+.hero:after{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(circle,#c9fff445 1px, transparent 1.3px) 0 0/15px 15px;mask-image:linear-gradient(90deg,transparent 58%,#0008 87%,#000)}
+.controls{margin:0 0 0 3.65%;width:60%;padding:29px 0 27px}
+.weight-edit{justify-content:flex-start;gap:23px;margin-bottom:22px}
+.weight-edit label{font-weight:620;font-size:1.2rem;color:#f1fffb;line-height:1.3;white-space:nowrap}
+.weight-set{gap:12px}
+.adjust{border:1px solid #b6ede456;border-radius:13px;width:42px;height:42px;color:white;background:#f6fffc0d;display:grid;place-items:center}
+.adjust:hover:not(:disabled){background:#f6fffc26}
+.adjust svg{width:22px;height:22px;stroke-width:2.1}
+.edit-box{display:flex;align-items:baseline;justify-content:center;gap:8px;background:#003b3733;border-radius:14px;box-shadow:inset 0 0 0 1px #a3e4da66;padding:7px 19px 10px;cursor:text;min-width:153px}
+.edit-box:focus-within{box-shadow:inset 0 0 0 2px #7bf3d5;background:#002f2f44}
+#weight{color:white;padding:0;min-width:2ch;width:3ch;font-weight:660;font-size:2.78rem;line-height:1.2;text-align:right;background:none;letter-spacing:-.04em;outline:none;border:none;border-radius:0}
+.edit-box span{font-size:1.62rem;color:#b9eee2;font-weight:500}
+.weight-error{margin:-12px 0 7px;color:#ffe1bd;font-size:.9rem}
+.hero :focus-visible{outline-color:#a9f9e0}
+.slider-frame{position:relative;--thumb:24px;--radius:12px}
+#slider{display:block;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;width:100%;height:36px;margin:0;padding:0;touch-action:pan-y;position:relative;z-index:1;border:0;outline-offset:2px}
+#slider::-webkit-slider-runnable-track{height:7px;background:transparent}
+#slider::-moz-range-track{height:7px;background:transparent}
+#slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:var(--thumb);height:var(--thumb);margin-top:-8.5px;background:white;box-shadow:0 0 0 4px #85f7db33,0 2px 7px #00292244;border:3px solid #7cebd1;border-radius:50%}
+#slider::-moz-range-thumb{width:18px;height:18px;background:white;box-shadow:0 0 0 4px #85f7db33,0 2px 7px #00292244;border:3px solid #7cebd1;border-radius:50%}
+#slider:hover::-webkit-slider-thumb{box-shadow:0 0 0 6px #85f7db42,0 2px 7px #00292244}
+.track{position:absolute;top:14.5px;height:7px;inset-inline:var(--radius);pointer-events:none}
+.track:before,.track:after{content:"";position:absolute;inset:0 -12px;border-radius:8px;background:#c6f8ee40}
+.track:after{right:auto;width:calc(var(--fill,23.2%) + 12px);background:#78edd0}
+.ticks{display:flex;justify-content:space-between;margin:0 var(--radius);height:39px;padding-top:2px;color:#c0e5dd;font-size:.91rem;font-weight:500;letter-spacing:0}
+.tick{display:flex;flex-direction:column;align-items:center;gap:6px;white-space:nowrap;width:0}
+.tick:before{content:"";height:6px;border-left:1px solid #addad286}
+.tick:last-child{align-items:flex-end}.tick:first-child{align-items:flex-start}
+.tick:first-child span{transform:translateX(-10px)}.tick:last-child span{transform:translateX(10px)}
+.scale-art{position:absolute;top:0;bottom:0;right:1%;width:34%;height:100%;overflow:visible;pointer-events:none;z-index:-1}
+.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px;margin:23px 0 0}
+.card{--tone:#007d71;--wash:#e1f7f3;min-width:0;position:relative;background:white;border-radius:20px;border:1px solid var(--line);box-shadow:0 3px 8px #213e4305,0 1px 2px #213e4304;padding:25px 26px 23px;display:flex;flex-direction:column}
+.card.eb{--tone:#255ecd;--wash:#eaf1ff}.card.fitc{--tone:#438116;--wash:#eef8dd}
+.card-top{gap:14px}
+.symbol{width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:15px;background:var(--wash)}
+.symbol svg{width:35px;height:35px}
+h2{font-size:1.24rem;line-height:1.3;font-weight:680;letter-spacing:-.038em}
+.card-sub{color:#61777d;font-size:.91rem;margin-top:3px;letter-spacing:-.005em}
+.volume{display:flex;align-items:baseline;gap:8px;letter-spacing:-.04em;min-height:64px;line-height:1.25;margin:24px 0 17px;color:var(--tone)}
+.volume output{font-size:clamp(2.45rem,3.6vw,3rem);font-weight:690;letter-spacing:-.045em;white-space:nowrap;line-height:1.25}
+.unit{font-size:1.35rem;letter-spacing:-.018em;font-weight:570}
+.lock{display:inline-flex;gap:4px;align-items:center;align-self:center;padding:3px 8px;margin-left:4px;border-radius:7px;font-size:.82rem;line-height:1.45;font-weight:600;color:#3364b9;background:#eff5ff;white-space:nowrap}
+.lock svg{width:13px;height:13px;stroke-width:2}
+dl{border-top:1px solid #e5ecec;padding-top:17px;display:grid;gap:11px;margin-top:auto}
+.data-pair{gap:8px;line-height:1.55;flex-wrap:wrap}
+dt{color:#577077;font-size:.96rem}
+dd{font-weight:630;letter-spacing:-.01em;font-size:1.02rem;margin-left:auto;text-align:right}
+.support{position:relative;margin:17px -4px 0;align-items:flex-start}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;color:#526b73;font-size:.94rem;min-height:42px;border-radius:10px;padding:0 9px;font-weight:550;width:max-content;user-select:none}
+summary::-webkit-details-marker{display:none}
+.chev{width:16px;height:16px;transition:transform .16s}
+details[open] .chev{transform:rotate(180deg)}
+details{width:100%}
+.offline{position:absolute;top:0;right:0;font-weight:500;color:#5f747b;font-size:.91rem;padding:0 9px}
+.offline svg{width:18px;height:18px}
+.explain{margin:12px 4px 0;border:1px solid var(--line);background:white;border-radius:18px;padding:21px 26px;color:#466069}
+.math{display:grid;grid-template-columns:175px 1fr;gap:12px;align-items:baseline;padding:15px 0;line-height:1.8}
+.math+.math{border-top:1px solid #e5eeee}
+.math b{color:var(--ink);font-size:1rem}
+.math>p{overflow-wrap:anywhere}
+.inline-note{gap:8px;font-size:.93rem;color:#47646b;margin:0 0 5px}
+.inline-note svg{color:var(--green);width:18px;height:18px}
+dialog{margin:auto;border:0;border-radius:22px;width:min(540px,calc(100% - 28px));max-height:calc(100dvh - 40px);padding:0;box-shadow:0 18px 88px #102f3550;color:var(--ink);background:white}
+dialog::backdrop{background:#1033376b;backdrop-filter:blur(3px)}
+body:has(dialog[open]){overflow:hidden}
+.modal-head{padding:21px 26px 16px}
+.modal-head h2{font-size:1.35rem;font-weight:730}
+.close{display:grid;place-items:center;width:37px;height:37px;border-radius:10px;color:#42585e}
+.close:hover{background:var(--bg)}
+.modal-body{padding:0 26px 24px}
+.help{font-size:.93rem;line-height:1.6;color:#536c71}
+fieldset{padding:0;border:0;margin-top:21px;min-width:0}
+legend{font-weight:680;padding:0;margin-bottom:8px;font-size:1rem}
+.setup-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.setup-pair label{font-size:.9rem;color:#4b6268}
+.entry{margin-top:5px;border:1px solid #cddada;border-radius:10px;gap:4px;padding:0 12px;height:46px;background:#fbfdfd;white-space:nowrap}
+.entry input{border:none;outline:none;background:transparent;padding:0;height:100%;font-size:1.1rem;font-weight:600;flex:1;min-width:0;width:0;color:var(--ink);letter-spacing:0}
+.entry:focus-within{border-color:#008370;box-shadow:0 0 0 3px #00786518}
+.modal-btns{gap:9px;border-top:1px solid var(--line);padding:18px 26px;flex-wrap:wrap}
+.clear{margin-right:auto;min-height:40px;border-radius:7px;font-size:.9rem;color:#486369}
+#copy-text{resize:vertical;width:100%;height:15rem;font-size:1rem;border:1px solid var(--line);border-radius:12px;margin-top:15px;padding:13px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#toast{position:fixed;bottom:28px;left:50%;transform:translate(-50%,10px);transition:opacity .18s,transform .18s;z-index:3;background:#113e39;color:white;padding:13px 20px;border-radius:13px;opacity:0;pointer-events:none;font-size:.95rem;box-shadow:0 8px 30px #0f514529;width:max-content;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1}
+@media(max-width:1060px){
+.wrap{width:calc(100% - 64px)}
+.card{padding:22px 20px}
+.results{gap:15px}
+.card-top{gap:11px}
+.symbol{width:44px;height:44px;border-radius:13px}.symbol svg{width:32px;height:32px}
+h2{font-size:1.16rem}
+.volume{min-height:56px;gap:6px}
+dt{font-size:.91rem}dd{font-size:.96rem}
+.hero{min-height:222px}
+}
+@media(max-width:900px){
+.wrap{width:calc(100% - 44px)}
+.controls{width:61%;margin-left:4%}
+.results{gap:11px;margin-top:16px}
+.card{padding:20px 16px}
+.card-top{gap:9px}
+.card-sub{font-size:.86rem}
+h2{font-size:1.1rem}
+.volume{margin:20px 0 13px;min-height:48px}
+.volume output{font-size:2.2rem}
+.unit{font-size:1.1rem}
+.lock{margin-left:1px;padding:2px 5px}
+.symbol{width:38px;height:38px}.symbol svg{width:29px;height:29px}
+.data-pair{gap:3px}
+dl{gap:9px;padding-top:14px}
+dt{font-size:.88rem}dd{font-size:.9rem}
+}
+@media(max-width:770px){
+.wrap{width:min(calc(100% - 38px),650px)}
+.bar .wrap{height:65px}
+.main{padding:25px 0 30px}
+.brand-title{font-size:1.1rem;gap:9px}.logo{width:33px;height:33px}
+.brand{gap:11px}.context{padding-left:11px;font-size:.88rem}
+.top{margin-bottom:18px}.top h1{font-size:1.65rem}
+.actions{gap:5px}
+.action{font-size:.9rem;min-height:39px;padding:0 11px;gap:6px}
+.hero{border-radius:18px;min-height:0}
+.controls{margin:0;width:100%;padding:21px 25px 15px}
+.weight-edit{flex-direction:column;align-items:flex-start;gap:9px;margin-bottom:17px}
+.weight-edit label{font-size:1rem}
+.weight-set{gap:9px}.adjust{width:38px;height:38px;border-radius:11px}
+#weight{font-size:2rem}
+.edit-box{min-width:119px;padding:6px 11px 8px;gap:5px;border-radius:11px}
+.edit-box span{font-size:1.24rem}
+.scale-art{height:136px;width:38%;right:3%;top:-1px}
+.ticks{height:34px;font-size:.82rem}
+.results{grid-template-columns:1fr;gap:12px}
+.card{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:15px 8px;padding:18px 20px;border-radius:17px}
+.card-top{gap:11px}
+.symbol{width:43px;height:43px}.symbol svg{width:32px;height:32px}
+h2{font-size:1.1rem}
+.volume{margin:0;justify-self:end;min-height:0}
+.volume output{font-size:2.15rem}
+.lock{align-self:baseline}.unit{font-size:1.08rem}
+dl{grid-column:1/-1;width:100%;grid-template-columns:1fr 1fr;gap:10px;padding-top:12px}
+dt{font-size:.89rem}dd{font-size:.96rem}
+.data-pair{gap:6px}.data-pair:first-child{padding-right:14px;border-right:1px solid #e1e9e9}
+.data-pair:last-child{padding-left:5px}
+.support{margin-top:10px}
+.math{display:block}.math b{display:block;margin-bottom:3px}
+}
+@media(max-width:560px){
+.wrap{width:calc(100% - 32px)}
+.brand{gap:0}.context{display:none}
+.main{padding-top:21px}
+.top{margin-bottom:15px;gap:7px}
+.top h1{font-size:clamp(1.18rem,5.4vw,1.5rem);letter-spacing:-.05em}
+.action{min-height:38px;border-radius:10px;font-size:.86rem;padding:0 10px;gap:6px}
+.action svg{width:17px;height:17px}
+#reset-weight{width:36px;min-width:36px;padding:0}
+#reset-weight span{display:none}
+.bar .wrap{height:61px}
+.controls{padding:17px 19px 12px}
+.weight-edit{gap:9px;margin-bottom:12px}
+.weight-edit label{font-size:.94rem}
+.weight-set{gap:7px}
+.adjust{width:34px;height:37px}.adjust svg{width:18px;height:18px}
+.edit-box{min-width:103px;padding:6px 10px 8px}
+#weight{font-size:1.87rem}
+.scale-art{height:119px;right:1%;width:39%}
+.hero.long .scale-art{width:33%}.weight-error{margin:1px 0 4px}
+.ticks{font-size:.8rem;height:33px}
+.tick{gap:4px}
+.results{margin-top:13px;gap:11px}
+.card{padding:16px 17px 15px;gap:13px 6px}
+.card-top{gap:10px}
+.symbol{height:39px;width:39px;border-radius:12px}.symbol svg{width:28px;height:28px}
+h2{font-size:1.03rem}.card-sub{font-size:.83rem;margin-top:2px}
+.volume{gap:5px}
+.volume output{font-size:1.9rem}
+.unit{font-size:1rem}
+dl{padding-top:11px;gap:15px}
+.data-pair{display:block}
+.data-pair:last-child{padding-left:0}
+dt{font-size:.83rem}.data-pair dd{margin-top:1px;font-size:.96rem;text-align:left}
+.lock{font-size:.75rem;gap:3px}
+.lock svg{width:11px;height:11px}
+.support{margin-top:8px}.support .action,summary{font-size:.86rem}
+.explain{padding:18px;font-size:.94rem}
+.modal-head,.modal-btns{padding:16px 19px}.modal-body{padding:0 19px 21px}
+.entry{padding:0 9px;gap:2px;font-size:.82rem}.setup-pair{gap:10px}
+}
+@media(max-width:359px){
+.lock{font-size:0;gap:0;padding:4px;align-self:center}
+.lock svg{width:13px;height:13px}}
+@media(max-width:405px){
+.volume output{font-size:1.72rem}
+.card{padding:15px 14px 14px}.card-top{gap:8px}
+.symbol{height:36px;width:36px}.symbol svg{width:26px;height:26px}
+h2{font-size:1rem}
+}
+@media(max-width:359px){
+.wrap{width:calc(100% - 24px)}.brand-title{font-size:1rem}
+.top h1{font-size:1.12rem}
+.top .action{font-size:.81rem;padding:0 8px}
+.controls{padding:16px 16px 10px}
+.scale-art{width:32%;right:1%;top:3px}.hero.long .scale-art{width:28%}
+.adjust{width:30px;height:34px}
+.edit-box{min-width:91px}
+#weight{font-size:1.64rem}
+.ticks{font-size:.75rem}
+.card-top{gap:6px}.card{padding:14px 12px}.symbol{width:31px;height:34px}.symbol svg{width:24px;height:24px}
+.volume output{font-size:1.5rem}
+.volume{gap:3px}.unit{font-size:.94rem}
+h2{font-size:.95rem}
+}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important}}
+h4,figure,figcaption,ol{margin:0}
+svg.diagram{display:block;width:100%;height:auto;letter-spacing:-.01em;max-width:100%}
+select{font:inherit;letter-spacing:inherit;color:var(--ink);background:#fff;cursor:pointer;appearance:none;padding:0 36px 0 13px;background-image:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="18" height="18"%3E%3Cpath d="M4 7 9 12 14 7" fill="none" stroke="%2339525c" stroke-linecap="round" stroke-width="1.8"/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:right 11px center}
+select:focus-visible{outline:3px solid #15a58e;outline-offset:3px}
+.card{padding-bottom:20px}
+.card.unused .volume,.card.unused dl{opacity:.52}
+.card.unused h2:after{content:"미사용";display:inline-block;margin-left:6px;vertical-align:middle;font-size:.75rem;font-weight:550;padding:2px 6px;border-radius:5px;background:#f0f3f4;color:#526970}
+.data-pair{min-height:32px}
+dl{gap:7px;padding-top:14px}
+.dose-row dd{margin-left:auto}
+.mb-inline{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.mb-inline input{font:inherit;color:#006c5b;text-align:center;font-weight:700;border:1px solid #89c8bc;border-radius:8px;background:#f0fcf9;width:70px;height:32px;padding:0 3px;letter-spacing:0}
+input[aria-invalid="true"]:not(#weight){border-color:#ba572c;background:#fff4f0}
+.input-error{font-size:.94rem;padding:13px 16px;background:#fff1e8;color:#914400;border-radius:10px;margin-top:12px}
+.protocol{margin-top:24px;padding-top:30px;border-top:1px solid #d8e4e4}
+.protocolTop,.date-block,.targets-head,.block-h,.last-line,.targetLine,.targetLine b,.targetLine label,.dual-label,.duration-row,.p-head,.p-foot,.p-summary,#paper-controls{display:flex;align-items:center}
+.protocolTop,.targets-head,.block-h,.last-line,.p-head,.p-foot,.p-summary,#paper-controls{justify-content:space-between;gap:12px}
+.protocolTop{margin-bottom:18px;flex-wrap:wrap}
+.protocolTop h2{font-size:1.72rem;font-weight:720;letter-spacing:-.045em}
+.date-block{gap:10px;color:#465f64;font-weight:600;font-size:.95rem}
+.protocol input:not([type=checkbox]),.protocol select{font-size:1rem;border:1px solid #cbdcdd;border-radius:10px;height:43px;min-width:0;background-color:#fbfdfd;font-variant-numeric:tabular-nums;color:#173b42;font-weight:560;line-height:normal}
+.date-block input{font-family:inherit;letter-spacing:.005em;min-width:160px;padding:0 11px}
+.date-block input::-webkit-calendar-picker-indicator{cursor:pointer}
+.date-block .action{min-height:42px}
+.setup-box,.visual-block{background:white;padding:26px 28px;border-radius:19px;border:1px solid var(--line);box-shadow:0 3px 9px #133e4304}
+.visual-block{margin-top:20px}
+.pickers,.targets{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.pickers{border-bottom:1px solid var(--line);padding-bottom:23px;margin-bottom:20px}
+.choice{display:flex;flex-direction:column;align-items:stretch;gap:8px;font-weight:620;font-size:.95rem;color:#36595e}
+.duration-row{gap:9px}
+.duration-row input{width:105px;text-align:right;padding:0 13px}
+.duration-row select{width:82px}
+.duration-row small,.targets-head small{font-size:.88rem;color:#5e757a;font-weight:450}
+.duration-row small{padding-left:4px}
+h3{font-size:1.27rem;line-height:1.35;letter-spacing:-.035em;font-weight:710;margin:0}
+.targets-head{margin-bottom:14px}
+.targets-head h3{font-size:1.04rem}
+.targets-head small{margin-left:6px}
+.dual-label{gap:7px;color:#255454;cursor:pointer;font-size:.93rem;font-weight:590;user-select:none}
+.dual-label input{margin:0;cursor:pointer;accent-color:#007865;width:18px;height:18px}
+.targetLine{border:1px solid #bcded6;background:#f0faf7;border-radius:13px;padding:15px;gap:16px;margin:0}
+.targetLine b{font-size:1rem;letter-spacing:-.025em;gap:7px;white-space:nowrap}
+.targetLine i{width:9px;height:9px;border-radius:50%;background:#008474}
+.targetLine label{font-size:.92rem;font-weight:600;color:#526e75;gap:8px;min-width:0;flex:1}
+.targetLine label input[type=number]{flex:1;width:100%;padding:0 11px;height:38px;background:white;border-color:#c4dada;border-radius:8px}
+#t2-block{background:#f8f4fb;border-color:#e3d6ee}
+#t2-block i{background:#884fb2}
+#t2-block:disabled{opacity:.6;filter:grayscale(1)}
+#t2-block:disabled input{cursor:not-allowed}
+.small-note,.caption{font-size:.91rem;line-height:1.65;color:#526d75}
+.small-note{margin-top:14px}
+.caption{margin-top:12px;letter-spacing:-.018em}
+.block-h{margin-bottom:22px}
+.block-h h3{font-size:1.38rem}
+.kicker{font-size:.96rem;font-weight:640;color:#007564;margin-bottom:6px}
+.block-h>span,.last-line>span{font-size:.94rem;letter-spacing:-.02em;color:#527074;font-weight:500}
+#flow-mode{color:#04695d;font-weight:600;font-size:1rem}
+.timeflow{display:grid;grid-template-columns:.97fr .85fr .98fr 1fr .95fr 1.12fr 1.14fr .98fr;gap:4px;align-items:stretch;position:relative;isolation:isolate;padding:0 13px;--bar:73px}
+.phase{display:flex;align-items:center;flex-direction:column;justify-content:flex-end}
+.phase.prep{--c:#9b521b;--wash:#fff0df}
+.phase.aim{--c:#826409;--wash:#fdf3ce}
+.phase.line{--c:#486773;--wash:#e9f1f5}
+.phase.load{--c:#ad472f;--wash:#ffebe6}
+.phase.push{--c:#116c80;--wash:#e0f4f7}
+.phase.son{--c:#006d5b;--wash:#ddf7ed}
+.phase.bol{--c:#285db4;--wash:#e5f0ff}
+.phase.end{--c:#764794;--wash:#f5edfc}
+.event{display:flex;flex-direction:column;align-items:center;text-align:center;color:#395960;font-weight:570;line-height:1.3;font-size:.88rem;gap:6px}
+.event:after{content:"";height:14px;width:0;border-left:1.4px dashed #7b979a}
+.segment{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;height:var(--bar);padding:5px 3px;background:var(--wash);border:1px solid color-mix(in srgb, var(--c),white 55%);border-radius:10px;color:var(--c);line-height:1.3;text-align:center;position:relative}
+.segment b{font-size:.98rem;font-weight:720}
+.segment span{font-size:.87rem;font-variant-numeric:tabular-nums}
+.segment:before{content:"";height:5px;width:5px;border-radius:50%;background:var(--c);position:absolute;top:-3px;left:calc(50% - 2.5px)}
+.timeflow:before,.timeflow:after{content:"";z-index:-1;position:absolute;bottom:calc(var(--bar)/2);background:#34575e;left:0;right:1px;height:2px}
+.timeflow:after{left:auto;border-left:9px solid #34575e;border-block:6px solid transparent;right:0;height:0;background:transparent;bottom:calc(var(--bar)/2 - 5px)}
+.time-foot{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap;color:#38575c;margin-top:20px;font-size:.94rem}
+.time-foot strong{color:#006b5b;font-weight:690;margin-right:5px}
+.time-foot span{padding:0 15px;text-align:center}
+.time-foot span+span{border-left:1px solid #c5d4d6}
+.time-foot+.caption{text-align:center}
+.align-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.al{border:1px solid #dce8e9;border-radius:14px;overflow:hidden;background:#f6fafa;display:flex;flex-direction:column;align-items:stretch}
+.al h4,.pump-row h4{display:flex;align-items:center;gap:9px;font-size:1.01rem;line-height:1.4;font-weight:670}
+.al h4{padding:15px 13px 7px}
+.al h4 span,.pump-tag{display:inline-grid;place-items:center;color:white;background:#04786b;border-radius:6px;width:23px;height:23px;font-size:.84rem;font-weight:680;flex:none}
+.al .diagram{background:#f6fafa;max-height:192px;margin:0 auto}
+.al figcaption{flex:1;border-top:1px solid #e6eded;background:white;padding:13px 14px 16px;font-size:.95rem;color:#364f55;line-height:1.6}
+.pos0,.pos1{color:#047568}.pos1{color:#884fb2}
+.pump-row{display:grid;grid-template-columns:minmax(0,1fr) 65%;align-items:center;gap:20px;background:#f7fafb;border-radius:13px;border:1px solid #e1e9eb;padding:17px 20px}
+.pump-row+.pump-row{margin-top:12px}
+.pump-tag.red{background:#b14f40}.pump-tag.blue{background:#3662bb}
+.pump-row p{font-size:.955rem;line-height:1.6;color:#3d555b;margin:8px 0 0}
+.pump-row .diagram{height:auto}
+.pump-note,.p-end{padding:12px 15px;background:#e8f7f3;color:#075d51;font-size:.97rem;margin-top:14px;border-radius:10px}
+.pump-note b{margin-right:13px}
+.stepset{display:grid;grid-template-columns:148px 1fr;gap:0;padding:12px 0;border-top:1px solid #dae7e8}
+.stepset h4{font-size:1rem;color:#007865;padding:10px 4px;font-weight:700}
+.stepset ol{padding:0;list-style:none}
+.stepset li{display:grid;grid-template-columns:32px 160px 1fr;gap:12px;align-items:baseline;font-size:1rem;line-height:1.6;color:#3a5157;padding:10px 0}
+.stepset li+li{border-top:1px solid #eaf0f1}
+.stepset b{color:#193b40;font-weight:650;letter-spacing:-.025em}
+.num{font-size:.88rem;letter-spacing:.025em;color:#668186;font-variant-numeric:tabular-nums;font-weight:570}
+.last-line{border-top:1px solid var(--line);padding-top:19px}
+@media(max-width:1000px){
+.setup-box,.visual-block{padding:23px 21px}
+.targets,.pickers{gap:13px}
+.targetLine{gap:11px;padding:12px}
+.targetLine label{gap:5px}
+.targetLine label input[type=number]{padding:0 7px}
+#timeline .event{font-size:.8rem}
+#timeline .segment b{font-size:.89rem}
+#timeline .segment span{font-size:.81rem}
+#timeline .time-foot span{font-size:.88rem;padding:0 10px}
+#align .align-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#pumps .pump-row{grid-template-columns:1fr 56%;padding:15px;gap:10px}
+#steps .stepset{grid-template-columns:112px 1fr}
+#steps .stepset li{grid-template-columns:28px 138px 1fr;gap:7px}
+}
+@media(max-width:840px){
+#copy span{display:none}#copy{width:40px;padding:0}
+.targets{grid-template-columns:1fr}
+.targetLine{gap:20px;padding:12px 18px}
+.targetLine label{gap:10px}
+#reset-weight span{display:none}
+#reset-weight{padding:0;width:35px}
+.targetLine b{width:96px}
+#steps .stepset{display:block}
+#steps .stepset h4{padding:0 0 2px 0}
+.al figcaption{font-size:.93rem}
+}
+@media(max-width:770px){
+.dose-row .mb-inline input{width:62px;height:30px}
+.data-pair{min-height:28px}
+.protocol{margin-top:18px;padding-top:22px}
+.protocolTop h2{font-size:1.45rem}
+#timeline .timeflow{grid-template-columns:1fr 1fr;gap:8px;background:none;padding:0;--bar:60px}
+#timeline .timeflow:before,#timeline .timeflow:after,#timeline .event:after,#timeline .segment:before{display:none}
+#timeline .phase{display:grid;grid-template-columns:.85fr 1.15fr;border:1px solid #e0e9eb;background:#fafcfc;border-radius:10px}
+#timeline .event{padding:5px}
+#timeline .time-foot{align-items:stretch;flex-direction:column;gap:7px}
+#timeline .time-foot span{border:0;text-align:left;padding:0}
+#timeline .time-foot strong{display:inline-block;min-width:113px}
+#timeline .time-foot+.caption{text-align:left}
+.block-h h3{font-size:1.24rem}
+.block-h>span{font-size:.88rem}
+#pumps .pump-row{grid-template-columns:1fr;gap:18px}
+#pumps .pump-row .diagram{width:100%;min-width:0}
+#steps .stepset li{grid-template-columns:29px 1fr;gap:4px 5px;font-size:.97rem}
+#steps .stepset li span:last-child{grid-column:2}
+.pickers{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+#copy{border:none;box-shadow:none;background:transparent;width:31px}
+.top{flex-wrap:wrap;gap:9px}
+.top .actions{gap:3px}
+.top .action{min-height:35px}
+.top h1{font-size:clamp(1.06rem,5vw,1.38rem)}
+.top .primary{padding:0 9px;gap:5px}
+.top .primary svg{display:none}
+.mb-inline{justify-content:flex-start;gap:4px}
+.dose-row dd{margin:3px 0 0}
+.dose-row .mb-inline input{width:55px;height:29px;padding:0 2px;font-size:1rem}
+.card.unused h2:after{display:block;margin:2px 0 0;width:max-content;padding:0 4px}
+.card.unused .card-sub{display:none}
+.protocolTop{display:block;margin:0 0 15px}
+.date-block{margin-top:14px;font-size:.91rem;gap:9px}
+.date-block input{flex:1;width:0;padding:0 8px}
+.date-block .action{padding:0 13px}
+.setup-box,.visual-block{padding:19px 16px;border-radius:16px}
+.visual-block{margin-top:14px}
+.targets-head{flex-wrap:wrap;gap:9px}
+.targets-head small{display:none}
+.targets-head h3,.dual-label{font-size:.93rem}
+.targetLine{gap:9px;padding:11px;display:grid;grid-template-columns:1fr 1fr}
+.targetLine b{grid-column:1/-1;font-size:.94rem}
+.targetLine label{gap:7px}
+.choice select{width:100%;font-size:.98rem}
+.duration-row select{width:80px}
+.pickers{padding-bottom:18px;margin-bottom:18px}
+.small-note,.caption{font-size:.87rem;line-height:1.6}
+.block-h{display:block;margin-bottom:15px}
+.block-h>span{display:block;margin-top:5px}
+#flow-mode{font-size:.94rem}
+#align .align-grid{grid-template-columns:1fr}
+#align .al .diagram{max-height:171px}
+#align .al figcaption{padding:12px 14px}
+#timeline .timeflow{grid-template-columns:1fr;gap:6px;--bar:43px}
+#timeline .phase{grid-template-columns:36% 64%}
+#timeline .segment{flex-direction:row;justify-content:space-between;gap:5px;padding:5px 10px;font-size:.9rem}
+#timeline .segment span{font-size:.85rem}
+#timeline .time-foot strong{min-width:0;margin-right:9px}
+#timeline .event{font-size:.84rem}
+#pumps .pump-row{padding:14px 11px}
+#pumps .pump-row .diagram{width:calc(100% + 12px);max-width:none;margin:0 -6px}
+.pump-note{font-size:.89rem}.pump-note b{display:block;margin-bottom:3px}
+.last-line{flex-direction:column;align-items:stretch}
+.last-line>span{font-size:.9rem}
+.last-line .primary{min-height:43px}
+}
+@media(max-width:370px){
+.top h1{font-size:1.04rem}
+.top .actions{gap:1px}
+#reset-weight{width:26px;min-width:25px}
+.top .primary{font-size:.8rem;padding:0 7px}
+#copy{width:28px}
+#timeline .segment{padding:3px 6px}
+#timeline .segment b,#timeline .segment span{font-size:.78rem}
+.dose-row dd{font-size:.87rem}
+}
+#paper-view{display:none}
+body.preview>:not(#paper-view){display:none!important}
+body.preview{background:#e0e9ea}
+body.preview #paper-view{display:block}
+#paper-controls{position:sticky;top:0;z-index:5;background:white;box-shadow:0 1px 8px #142d3517;padding:12px max(14px,calc(50% - 105mm));gap:8px}
+.paper-meta{font-size:.95rem;font-weight:630}
+#papers{display:flex;align-items:center;flex-direction:column;gap:28px;padding:24px 0 60px;zoom:var(--preview-scale,1)}
+.page{width:210mm;min-height:297mm;background:white;color:#152e34;box-shadow:0 2px 16px #1d404620;position:relative;display:flex;flex-direction:column;font-size:10pt;line-height:1.4;flex:none;letter-spacing:-.024em;box-sizing:border-box;padding:12mm 12mm 18mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.page h2{font-size:18pt;letter-spacing:-.04em;line-height:1.25}
+.p-head{align-items:flex-end;border-bottom:2.2px solid #007865;padding-bottom:3mm}
+.p-over{font-size:9.4pt;color:#007865;font-weight:650;letter-spacing:0;margin-bottom:3px}
+.p-head-right{text-align:right;font-size:9.6pt}
+.p-head-right b{display:block;margin-bottom:4px;font-size:11.7pt;letter-spacing:-.02em}
+.p-foot{border-top:1px solid #d7e2e4;margin-top:auto;padding-top:2.4mm;font-size:8.5pt;color:#45686d}
+.p-in{margin-bottom:2.7mm}
+.p-summary{padding:2.8mm 0;gap:8px;font-size:9.45pt;font-weight:500}
+.p-summary b{margin-right:4px;color:#007364}
+.p-table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;font-size:9.2pt}
+.p-table td,.p-table th{padding:1.5mm 2.2mm;text-align:right;border-bottom:1px solid #d4e4e4}
+.p-table th{font-weight:620;font-size:8.6pt;color:#2e555d;background:#e9f5f4;border-top:1px solid #cfdfde}
+.p-table td:first-child,.p-table th:first-child{text-align:left;font-weight:650}
+.p-table td:nth-child(4){font-weight:740;color:#006556}
+.page h3{font-size:12.1pt;margin:4.5mm 0 2.3mm;font-weight:720;letter-spacing:-.03em}
+.page h3 span{float:right;margin-top:3px;font-size:9.1pt;font-weight:480;color:#456671}
+.page .timeflow{--bar:47px;gap:2px;padding:0 9px}
+.page .event{font-size:7.9pt;letter-spacing:-.04em;gap:3px}
+.page .event:after{height:9px}
+.page .segment{padding:2px 1px;gap:2px;border-radius:5px}
+.page .segment b{font-size:8.3pt}
+.page .segment span{font-size:7.9pt}
+.page .time-foot{font-size:8.8pt;margin-top:2.5mm}
+.page .time-foot span{padding:0 9px}
+.page .caption{font-size:8.4pt;margin-top:1.8mm;line-height:1.48}
+.page .stepset{display:block;padding:0;border-top:1px solid #bdcfcf}
+.page .stepset h4{display:none}
+.page .stepset li{grid-template-columns:22px 106px 1fr;font-size:9.5pt;gap:7px;padding:1.62mm 0;line-height:1.43;align-items:baseline}
+.page .stepset li+li{border-top:1px solid #e1ebeb}
+.page .stepset li .num{font-size:8.7pt;color:#02786a;letter-spacing:.02em;font-weight:650}
+.page .stepset li b{font-size:9.1pt}
+.page .align-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5mm}
+.page .al{border-radius:8px;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto 1fr}
+.page .al h4,.page .pump-row h4{font-size:10.25pt;gap:7px;line-height:1.28}
+.page .al h4{padding:2.2mm 3mm 0}
+.page .al h4 span,.page .pump-tag{width:18px;height:18px;border-radius:4px;font-size:8pt}
+.page .al .diagram{height:34mm;width:100%}
+.page .al figcaption{font-size:9.4pt;padding:1.85mm 3mm;line-height:1.4;min-height:13mm}
+.page .pump-row{padding:2.6mm 2.8mm;gap:2.8mm;border-radius:8px;grid-template-columns:33% 1fr;min-height:27.7mm}
+.page .pump-row+.pump-row{margin-top:2.2mm}
+.page .pump-row p{font-size:9pt;margin-top:1.6mm;line-height:1.43}
+.page .pump-row .diagram{height:auto;width:100%}
+.page .pump-note,.page .p-end{font-size:9.2pt;padding:2.2mm 3mm;border-radius:6px;margin-top:2.6mm}
+.page .p-end{background:#edf4fe;color:#214878}
+@media(max-width:560px){.paper-meta{display:none}}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+ html,body,body.preview{background:white!important;height:auto!important;width:auto!important;overflow:visible!important;margin:0!important;padding:0!important}
+ body>:not(#paper-view),#paper-controls,dialog,dialog::backdrop{display:none!important}
+ body #paper-view,#papers{display:block!important;margin:0!important;padding:0!important;zoom:1!important;overflow:visible!important}
+ #papers .page{width:100%;min-height:266mm;margin:0;box-shadow:none;padding:0;break-inside:avoid;page-break-inside:avoid}
+ #papers .page+.page{break-before:page;page-break-before:always}
+}
+
+.signed{position:relative;flex:1;min-width:0;display:flex;align-items:center}
+.targetLine label.positive:not(:focus-within) .signed input{padding-left:21px}
+.targetLine .positive:not(:focus-within) .signed:before{content:"+";position:absolute;color:#193b40;font-size:1rem;left:10px;pointer-events:none;z-index:1}
+@media(max-width:430px){
+ .targetLine label.positive:not(:focus-within) .signed input{padding-left:17px}
+ .targetLine .positive:not(:focus-within) .signed:before{left:7px}
+}
+
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-title">
+        <svg viewBox="0 0 40 40" class="logo" aria-hidden="true">
+          <rect x="0" y="0" width="40" height="40" rx="12" fill="#007967"/>
+          <g stroke="white" stroke-width="3.15" stroke-linecap="round">
+            <path d="M8.8 18.7v3.8M14.4 13v15M20 8.8v22.4M25.6 14v12M31.2 17.6v4.8"/>
+            <path d="M25.6 14v12M31.2 17.6v4.8" stroke="#91f2d7"/>
+          </g>
+        </svg>
+        Minseok Koo
+      </div>
+      <span class="context">BBB Opening · 오프라인</span>
+    </div>
+    <button class="action outline settings" id="open-setup" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+      <span id="set-label">실험 조건</span>
+    </button>
+  </div>
+</header>
+<main class="wrap main">
+  <div class="top">
+    <h1>Rat 주입량 계산기</h1>
+    <div class="actions">
+      <button class="action" id="reset-weight" title="체중을 216 g으로 초기화" aria-label="체중을 216 g으로 초기화">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4v5H9M4.1 8.5a8.5 8.5 0 1 1 .2 7.5"/></svg>
+        <span>체중 초기화</span>
+      </button>
+      <button class="action outline" id="copy" aria-label="결과 복사" title="결과 복사">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15.7 5V4.5A1.5 1.5 0 0 0 14.2 3H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></svg>
+        <span>결과 복사</span>
+      </button>
+      <button class="action primary print-action" id="print-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>프로토콜 인쇄</button>
+    </div>
+  </div>
+  <section class="hero" aria-label="Rat 체중 설정">
+    <div class="controls">
+      <div class="weight-edit">
+        <label for="weight">Rat 체중</label>
+        <div class="weight-set">
+          <button class="adjust" id="minus" aria-label="체중 1 g 감소" title="1 g 감소">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+          <div class="edit-box" id="edit-box">
+            <input id="weight" type="number" aria-label="Rat 체중 (g)" inputmode="decimal" autocomplete="off" min="0.1" max="9999.9" step="0.1" value="216" required aria-describedby="weight-error">
+            <span>g</span>
+          </div>
+          <button class="adjust" id="plus" aria-label="체중 1 g 증가" title="1 g 증가">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg>
+          </button>
+        </div>
+      </div>
+      <p role="alert" id="weight-error" hidden class="weight-error"></p>
+      <div class="slider-frame">
+        <div class="track" id="track"></div>
+        <input id="slider" type="range" min="100" max="600" value="216" step="0.1" aria-label="체중 조절 (g)">
+        <div class="ticks numeric" aria-hidden="true" id="ticks"></div>
+      </div>
+    </div>
+    <svg class="scale-art" viewBox="0 0 380 250" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="fur" x2=".22" y2="1">
+          <stop stop-color="#fff"/><stop offset=".48" stop-color="#f5fcfa"/><stop offset="1" stop-color="#c1dedc"/>
+        </linearGradient>
+        <linearGradient id="haunch" x1=".4" y1=".08" x2=".8" y2="1">
+          <stop stop-color="#f7fffe"/><stop offset="1" stop-color="#b4d9d6"/>
+        </linearGradient>
+        <linearGradient id="face" x1=".4" y1=".25" x2=".52" y2="1">
+          <stop stop-color="#fff"/><stop offset=".7" stop-color="#f1fcfa"/><stop offset="1" stop-color="#d5e9e7"/>
+        </linearGradient>
+        <linearGradient id="rose" x2=".3" y2="1">
+          <stop stop-color="#ffcfbd"/><stop offset=".95" stop-color="#e5948b"/>
+        </linearGradient>
+        <linearGradient id="scaleTop" x1="0" y1="0" x2=".6" y2="1">
+          <stop stop-color="#f4fffd"/><stop offset="1" stop-color="#a0d5cb"/>
+        </linearGradient>
+        <linearGradient id="scaleBody" x2="0" y2="1">
+          <stop stop-color="#76afa9"/><stop offset=".45" stop-color="#effaf8"/><stop offset="1" stop-color="#b4dad6"/>
+        </linearGradient>
+        <linearGradient id="panel" x1="0" x2="0" y2="1">
+          <stop stop-color="#376c6b"/><stop offset="1" stop-color="#1f5151"/>
+        </linearGradient>
+        <radialGradient id="shade"><stop stop-color="#003d38" stop-opacity=".68"/><stop offset="1" stop-color="#004e42" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g fill="none" stroke="#a5ead5" stroke-width="1">
+        <circle cx="186" cy="136" r="132" opacity=".17"/>
+        <circle cx="186" cy="136" r="160" opacity=".13"/>
+        <circle cx="186" cy="136" r="190" opacity=".095"/>
+      </g>
+      <ellipse cx="193" cy="224" rx="165" ry="18" fill="url(#shade)"/>
+      <g id="scale">
+        <g fill="#164348"><rect x="87" y="208" width="39" height="14" rx="5"/><rect x="259" y="208" width="39" height="14" rx="5"/></g>
+        <rect x="76" y="159" width="231" height="23" rx="7" fill="#488e87"/>
+        <path d="M93 156h197c10 0 14 3 18 12l10 25v12c0 8-6 12-16 12H81c-10 0-16-4-16-12v-12l10-25q4-12 18-12Z" fill="url(#scaleBody)"/>
+        <rect x="65" y="184" width="253" height="29" rx="11" fill="#c2e2df" stroke="#d9f1ef"/>
+        <rect x="73" y="178" width="237" height="31" rx="8" fill="url(#panel)" stroke="#50847e" stroke-width="1.5"/>
+        <rect x="118" y="182" width="118" height="23" rx="4" stroke="#174e4d" stroke-width="2" fill="#a9f2d7"/>
+        <text id="scale-weight" x="177" y="199.2" fill="#14514a" font-size="16.5" font-family="ui-monospace,'SFMono-Regular',Consolas,monospace" letter-spacing="1" text-anchor="middle" font-weight="600">216 g</text>
+        <circle cx="95" cy="193.5" r="8.5" fill="#18494b"/>
+        <circle cx="95" cy="193" r="6" fill="#69dfbe"/>
+        <g fill="#d4ece7"><rect x="250" y="189" width="17" height="9" rx="4.5"/><rect x="276" y="189" width="17" height="9" rx="4.5"/></g>
+        <path d="M64 154h255v6c0 5-6 8-16 8H80c-10 0-16-3-16-8Z" fill="#89b7b4"/>
+        <path d="M80 129c3-4 8-5 16-5h192c8 0 13 1 16 5l15 23q4 9-14 9H78q-18 0-14-9Z" fill="url(#scaleTop)" stroke="#effffb" stroke-width="2"/>
+        <ellipse cx="199" cy="144" rx="111" ry="14.5" fill="url(#shade)" opacity=".7"/>
+      </g>
+      <g id="rat">
+        <path d="M276 111C335 93 360 145 341 177C337 185 328 198 330 210Q332 218 345 218C329 222 321 214 324 200C326 188 338 177 338 158C338 137 313 118 279 127Z" fill="url(#rose)"/>
+        <path d="M290 111C336 107 359 145 338 181" fill="none" stroke="#ffe2cd" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+        <path d="M117 76C106 73 99 61 103 51C106 43 117 39 126 45Q136 52 133 65Z" fill="#e1edeb"/>
+        <path d="M117 68Q104 57 112 50Q124 44 129 64Z" fill="#e5a399"/>
+        <g fill="#e9ad9e">
+          <path d="M138 128q-3 6-14 9c-5 1-10 6-5 7h26l6-13Z"/><path d="M242 130q-8 7-18 7t-12 6h47l1-8Z"/>
+        </g>
+        <path d="M116 84Q126 63 162 57C179 53 191 34 229 33C266 32 298 59 302 95C306 124 290 141 260 142L207 142Q154 140 132 126Z" fill="url(#fur)"/>
+        <path d="M128 100Q146 94 162 99Q197 138 244 136Q173 147 136 129Z" fill="#b9d9d8" opacity=".65"/>
+        <path d="M185 96Q193 64 228 61C263 58 289 83 287 111Q286 137 263 144L225 144Q204 132 210 113Q216 88 245 87Q211 81 203 111Q199 121 200 131Q180 121 185 96Z" fill="url(#haunch)"/>
+        <path d="M246 88Q219 86 211 111C207 124 216 140 231 142L262 142Q292 128 281 98Q272 78 246 88" fill="url(#haunch)"/>
+        <path d="M136 108q23 3 21 20l-5 12-17 3q2-7-7-16Z" fill="#a5ccc9"/>
+        <path d="M121 89Q154 82 167 101Q181 119 156 141L139 140Q142 129 133 121Z" fill="url(#face)"/>
+        <path d="M145 137l12 4-5 5h-18l-2 3h-16q-3-3 2-5l9-3q8-1 18-4Z" fill="url(#rose)"/>
+        <path d="M250 137Q239 143 226 142L210 146Q202 150 212 151h46q10 0 12-7l-4-6Z" fill="url(#rose)"/>
+        <path d="M121 149l6-4m90 6l6-4m2 4l6-4" stroke="#cd877f" stroke-linecap="round" fill="none" stroke-width="1.3"/>
+        <path d="M45 113C61 106 66 82 91 69C102 63 116 62 128 66C150 71 166 88 154 109C141 130 118 134 93 132C70 131 51 126 45 119Q40 116 45 113" fill="url(#face)"/>
+        <path d="M124 80C113 65 127 42 144 42C164 41 176 60 164 76Q156 86 141 90" fill="#f3fbf9"/>
+        <path d="M128 75C125 62 136 48 147 49C161 50 166 66 155 76Q147 84 136 84Q135 78 128 75" fill="url(#rose)"/>
+        <path d="M135 71Q136 58 148 58Q156 58 156 66Q151 60 145 66Q139 70 142 78" fill="#dd8e84"/>
+        <path d="M48 111Q39 110 40 116Q43 122 48 120Q55 113 48 111Z" fill="#e89890"/>
+        <path d="M47 121q8 4 14 1" fill="none" stroke="#b38078" stroke-width="1.6" stroke-linecap="round"/>
+        <ellipse cx="93" cy="94.5" rx="7.8" ry="8.8" fill="#bacfca" transform="rotate(22 93 94.5)"/>
+        <ellipse cx="92.5" cy="95" rx="7.4" ry="7.8" fill="#183539"/>
+        <circle cx="90" cy="92" r="2.55" fill="white"/><circle cx="95" cy="98" r="1.1" fill="#87b4b1"/>
+        <g fill="#95b9b4"><circle cx="68" cy="111" r="1.3"/><circle cx="64" cy="115" r="1.1"/><circle cx="73" cy="115" r="1.15"/></g>
+        <g stroke="#daeeeb" opacity=".93" stroke-width="1" stroke-linecap="round" fill="none"><path d="M70 113Q32 103 15 110M69 115Q35 115 20 128M74 117Q42 127 32 142"/></g>
+        <path d="M70 113q-12-3-18-3m18 5-17 2m20 0-15 6" fill="none" stroke="#9dbcba" stroke-width="1" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </section>
+  <noscript><p>이 화면은 216 g 기준 예시입니다. 계산과 프로토콜 인쇄는 파일을 저장한 후 브라우저에서 열어 주세요.</p></noscript>
+  <section class="results" aria-label="시약별 주입 부피와 투여량">
+    <article class="card mb">
+      <div class="card-top">
+        <div class="symbol">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <defs><linearGradient id="aqua" x1="0" x2=".5" y2="1"><stop stop-color="#59ddc2"/><stop offset="1" stop-color="#00a58c"/></linearGradient></defs>
+            <g fill="url(#aqua)" stroke="#009b82" stroke-width="1.35"><circle cx="14.4" cy="24.5" r="10.1"/><circle cx="25.1" cy="10.9" r="6.3"/><circle cx="31.7" cy="25.8" r="3.9"/></g>
+            <path d="M8.7 23.6q.5-4 4.6-5m8.7-7.9q.4-2.1 2.3-2.5" stroke="#edfffc" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div><h2>Microbubble</h2><p class="card-sub numeric" id="mb-sub">360 µL/min</p></div>
+      </div>
+      <div class="volume"><output id="mb-volume" aria-label="Microbubble 주입량, µL" for="weight slider">43.2</output><span class="unit">µL</span></div>
+      <dl>
+        <div class="data-pair dose-row"><dt><label for="mb-dose">체중당 용량</label></dt><dd><label class="mb-inline"><input type="number" id="mb-dose" value="0.2" min="0.000001" max="10000" step="any" inputmode="decimal" aria-label="Microbubble 체중당 용량 (mL/kg)" required>mL/kg</label></dd></div>
+        <div class="data-pair"><dt>펌프 작동 시간</dt><dd id="mb-time">25초</dd></div>
+      </dl>
+    </article>
+    <article class="card eb">
+      <div class="card-top">
+        <div class="symbol">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <defs><linearGradient id="blue" x1=".2" x2=".65" y2="1"><stop stop-color="#71adff"/><stop offset="1" stop-color="#2663dd"/></linearGradient></defs>
+            <path d="M20 3.9C18 8.5 8 16.8 8 23.6a12 12 0 0 0 24 0C32 16.9 22.8 9.3 20 3.9Z" fill="url(#blue)" stroke-linejoin="round" stroke="#236fe7" stroke-width="1.5"/>
+            <path d="M13.1 23.2q0 5.8 5.1 7.2" fill="none" stroke="white" opacity=".95" stroke-width="2.7" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div><h2>Evans Blue</h2><p class="card-sub numeric" id="eb-sub">40 mg/mL</p></div>
+      </div>
+      <div class="volume">
+        <output id="eb-volume" aria-label="Evans Blue 주입량, µL" for="weight slider">540</output><span class="unit">µL</span>
+
+      </div>
+      <dl>
+        <div class="data-pair"><dt>체중당 용량</dt><dd id="eb-dose">100 mg/kg</dd></div>
+        <div class="data-pair"><dt>총 투여 질량</dt><dd id="eb-mass">21.6 mg</dd></div>
+      </dl>
+    </article>
+    <article class="card fitc">
+      <div class="card-top">
+        <div class="symbol">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <defs><linearGradient id="lime" x1="0" x2=".8" y2="1"><stop stop-color="#afdf51"/><stop offset="1" stop-color="#66ac28"/></linearGradient></defs>
+            <g stroke="#6da833" stroke-width="3.3" stroke-linecap="round"><path d="M9 10l11 11 11-13M12 32l8-11 11 8"/></g>
+            <g fill="url(#lime)" stroke="#639e25" stroke-width="1.4"><circle cx="9" cy="10" r="4.4"/><circle cx="30.3" cy="8.4" r="4.6"/><circle cx="11" cy="32" r="3.8"/><circle cx="31" cy="29.4" r="4.6"/><circle cx="19.5" cy="20" r="6.1"/></g>
+            <circle cx="17.7" cy="18.2" r="1.9" fill="#f4ffd8"/>
+          </svg>
+        </div>
+        <div><h2>FITC-Dextran</h2><p class="card-sub numeric" id="fitc-sub">25 mg/mL</p></div>
+      </div>
+      <div class="volume"><output id="fitc-volume" aria-label="FITC-Dextran 주입량, µL" for="weight slider">864</output><span class="unit">µL</span></div>
+      <dl>
+        <div class="data-pair"><dt>체중당 용량</dt><dd id="fitc-dose">100 mg/kg</dd></div>
+        <div class="data-pair"><dt>총 투여 질량</dt><dd id="fitc-mass">21.6 mg</dd></div>
+      </dl>
+    </article>
+  </section>
+  <p id="mb-error" class="input-error" role="alert" hidden>Microbubble 체중당 용량을 0보다 큰 값으로 입력해 주세요.</p>
+  <div class="support">
+    <details id="equations">
+      <summary>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8m-8 5h.3m3.55 0h.3m3.55 0h.3m-8 5h.3m3.55 0h.3M16 15v2"/></svg>
+        <span id="math-label">계산식 보기</span>
+        <svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <div class="explain">
+        <p class="inline-note" id="explain-note"></p>
+        <div id="math-rows">
+          <div class="math"><b>Microbubble</b><p id="mb-math"></p></div>
+          <div class="math"><b>Evans Blue</b><p id="eb-math"></p></div>
+          <div class="math"><b>FITC-Dextran</b><p id="fitc-math"></p></div>
+        </div>
+      </div>
+    </details>
+    <button class="action offline" id="offline" title="현재 설정을 포함한 HTML로 저장">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5V19q0 2 2 2h12q2 0 2-2v-3.5M12 3v12m-5-5 5 5 5-5"/></svg>
+      설정 포함 저장
+    </button>
+  </div>
+  <section class="protocol" aria-label="실험 프로토콜">
+    <div class="protocolTop">
+      <h2>실험 프로토콜</h2>
+      <div class="date-block">
+        <label for="exp-date">실험일</label>
+        <input id="exp-date" type="date" aria-label="실험 날짜" min="0001-01-01" max="9999-12-31" required>
+        <button class="action outline" type="button" id="today">오늘</button>
+      </div>
+    </div>
+    <div class="setup-box">
+      <div class="pickers">
+        <label class="choice">Bolus 주입
+          <select id="mode" aria-label="Bolus 주입 시약">
+            <option value="both">Evans Blue → FITC-Dextran</option>
+            <option value="eb">Evans Blue 단독</option>
+            <option value="aav">AAV</option>
+          </select>
+        </label>
+        <div class="choice">
+          <label for="duration">타깃별 초음파 조사 시간</label>
+          <div class="duration-row">
+            <input type="number" inputmode="decimal" id="duration" min="0.0001" max="100000" step="any" required value="1">
+            <select id="time-unit" aria-label="조사 시간 단위"><option value="60">분</option><option value="1">초</option></select>
+            <small id="time-echo"></small>
+          </div>
+        </div>
+      </div>
+      <div class="targets-head">
+        <h3>타깃 좌표 <small> Bregma 기준 · mm</small></h3>
+        <label for="dual" class="dual-label"><input type="checkbox" id="dual"> 두 번째 타깃 사용</label>
+      </div>
+      <div class="targets">
+        <fieldset class="targetLine"><legend class="visually-hidden">Target 1</legend>
+          <b><i></i>Target 1</b>
+          <label>AP<span class="signed"><input id="ap1" type="number" step="any" value="1" required aria-label="Target 1 AP (mm)"></span></label>
+          <label>ML<span class="signed"><input id="ml1" type="number" step="any" value="3.5" required aria-label="Target 1 ML (mm)"></span></label>
+        </fieldset>
+        <fieldset class="targetLine" id="t2-block" disabled><legend class="visually-hidden">Target 2</legend>
+          <b><i></i>Target 2</b>
+          <label>AP<span class="signed"><input id="ap2" type="number" step="any" value="-1.5" required aria-label="Target 2 AP (mm)"></span></label>
+          <label>ML<span class="signed"><input id="ml2" type="number" step="any" value="3.5" required aria-label="Target 2 ML (mm)"></span></label>
+        </fieldset>
+      </div>
+      <p class="small-note" id="target-note"></p>
+    </div>
+    <p id="invalid" role="alert" class="input-error" hidden></p>
+    <div id="live-protocol">
+      <section class="visual-block">
+        <div class="block-h"><div><div class="kicker" id="stamp"></div><h3>실험 흐름</h3></div><span id="flow-mode"></span></div>
+        <div id="timeline"></div>
+      </section>
+      <section class="visual-block">
+        <div class="block-h"><h3>Bregma 기준 정렬</h3><span>RWD 71000 · 자석식 정렬 니들</span></div>
+        <div id="align"></div>
+      </section>
+      <section class="visual-block">
+        <div class="block-h"><h3>Microbubble 주입</h3><span>PE-10 · 시린지 펌프 2대</span></div>
+        <div id="pumps"></div>
+      </section>
+      <section class="visual-block">
+        <div class="block-h"><h3>실험 절차</h3><span id="step-title"></span></div>
+        <div id="steps"></div>
+        <div class="last-line"><span id="summary"></span>
+          <button class="action primary print-action" id="end-print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>프로토콜 인쇄</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+</main>
+<dialog id="setup" aria-labelledby="setup-title">
+  <form id="setup-form">
+    <div class="modal-head">
+      <h2 id="setup-title">실험 조건</h2>
+      <button class="close" id="close-setup" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12m0-12L6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="help">실험 기록에 맞춰 계산 기준을 변경할 수 있어요. 변경한 값은 계산기와 프로토콜에 함께 적용됩니다.</p>
+      <fieldset>
+        <legend>Microbubble</legend>
+        <div class="setup-pair">
+          <label>체중당 용량<span class="entry"><input name="mb" type="number" inputmode="decimal" step="any" min="0.000001" max="10000" required> mL/kg</span></label>
+          <label>Heparin saline 속도<span class="entry"><input name="rate" type="number" inputmode="decimal" step="any" min="0.000001" max="1000000" required> µL/min</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Evans Blue</legend>
+        <div class="setup-pair">
+          <label>농도<span class="entry"><input name="ebConc" type="number" inputmode="decimal" step="any" min="0.000001" max="100000" required> mg/mL</span></label>
+          <label>체중당 용량<span class="entry"><input name="ebTarget" type="number" inputmode="decimal" step="any" min="0.000001" max="1000000" required> mg/kg</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>FITC-Dextran</legend>
+        <div class="setup-pair">
+          <label>농도<span class="entry"><input name="fitcConc" type="number" inputmode="decimal" step="any" min="0.000001" max="100000" required> mg/mL</span></label>
+          <label>체중당 용량<span class="entry"><input name="fitcTarget" type="number" inputmode="decimal" step="any" min="0.000001" max="10000" required> g/kg</span></label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="modal-btns">
+      <button id="defaults" type="button" class="clear">기본값 복원</button>
+      <button id="cancel" type="button" class="action outline">취소</button>
+      <button type="submit" class="action primary">적용</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="copy-fallback" aria-labelledby="copy-title">
+  <div class="modal-head"><h2 id="copy-title">계산 결과 복사</h2>
+    <button id="close-copy" class="close" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12m0-12L6 18"/></svg></button>
+  </div>
+  <div class="modal-body">
+    <p class="help">아래 내용을 선택해 복사하세요.</p>
+    <textarea id="copy-text" aria-label="복사할 계산 결과" readonly></textarea>
+  </div>
+</dialog>
+<section id="paper-view" aria-label="A4 프로토콜 미리보기">
+  <div id="paper-controls">
+    <button class="action outline" id="back" type="button">돌아가기</button><div class="paper-meta">인쇄 미리보기 · A4 2장</div>
+    <button class="action primary" id="confirm-print" type="button">인쇄 / PDF 저장</button>
+  </div>
+  <div id="papers"></div>
+</section>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="preset">{"w":216,"params":{"mb":0.2,"rate":360,"ebConc":40,"ebTarget":100,"fitcConc":25,"fitcTarget":0.1},"mode":"both","seconds":60,"dual":false,"coords":[1,3.5,-1.5,3.5]}</script>
+<script id="app">
+'use strict';
+const DEFAULTS=Object.freeze({mb:0.2,rate:360,ebConc:40,ebTarget:100,fitcConc:25,fitcTarget:0.1});
+const WEIGHT0=216;
+const PUMP_SECONDS=25;
+const POSITION=[1,3.5,-1.5,3.5];
+const names={eb:'Evans Blue 단독',both:'Evans Blue → FITC-Dextran',aav:'AAV'};
+function calculate(w,p){
+  const kg=w/1000, mbVolume=p.mb*w;
+  const ebMass=p.ebTarget*kg, fitcDose=p.fitcTarget*1000, fitcMass=fitcDose*kg;
+  return {kg,mbVolume,ebMass,ebDose:p.ebTarget,ebVolume:1000*ebMass/p.ebConc,fitcDose,fitcMass,
+    fitcVolume:1000*fitcMass/p.fitcConc, stroke:p.rate*PUMP_SECONDS/60};
+}
+const numberFormats = new Map();
+function fmt(value, places = 2) {
+  const v = Number(value.toPrecision(14));
+  if (Math.abs(v) >= 1e7 || (v!==0 && Math.abs(v)<0.0001)) return v.toExponential(3);
+  const n = v!==0 && Math.abs(v)<1 ? Math.max(places,Math.min(8,2-Math.floor(Math.log10(Math.abs(v))))) : places;
+  if (!numberFormats.has(n)) numberFormats.set(n,new Intl.NumberFormat('en-US',{maximumFractionDigits:n}));
+  return numberFormats.get(n).format(v);
+}
+function measurement(v){return fmt(v,6)}
+
+const f=measurement;
+function todayKR(now=new Date()){
+  const d=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+  const n=key=>d.find(x=>x.type===key).value;
+  return [n('year'),n('month'),n('day')].join('-');
+}
+function fullDate(iso){const [y,m,d]=iso.split('-').map(Number);return y+'년 '+m+'월 '+d+'일'}
+function sign(n){return (n>0?'+':n<0?'−':'')+f(Math.abs(n))}
+function point(t){return 'AP '+sign(t.ap)+' · ML '+sign(t.ml)+' mm'}
+function pts(s){return s.targets.map((t,i)=>'T'+(i+1)+'  '+point(t)).join('   /   ')}
+function timeLabel(seconds){
+  const value=Number(seconds.toPrecision(12)),min=Math.floor(value/60),sec=Number((value-min*60).toFixed(7));
+  return [min?fmt(min,0)+'분':'',sec?f(sec)+'초':''].filter(Boolean).join(' ')||'0초';
+}
+function state(w,p,iso,mode,seconds,targets){
+  const r=calculate(w,p),dual=targets.length===2;
+  const endpoint=mode==='aav'?'3주 후':'4시간 후';
+  const act=mode==='aav'?'AAV':mode==='eb'?'Evans Blue':'Evans Blue → FITC-Dextran';
+  const bolus=mode==='aav'?'AAV':('Evans Blue '+fmt(r.ebVolume,4)+' µL'+(mode==='both'?' → FITC-Dextran '+fmt(r.fitcVolume,4)+' µL':''));
+  const dur=timeLabel(seconds),fus=dual?dur+' × 2회':dur;
+  return {w,p,iso,mode,seconds,targets,dual,r,endpoint,act,bolus,dur,fus,date:fullDate(iso),duration:timeLabel(seconds*targets.length)};
+}
+function rowData(s){
+  const {p,r,mode}=s;
+  const rows=[['Microbubble','PE-10 사전 충전',f(p.mb)+' mL/kg',fmt(r.mbVolume,4)+' µL','—']];
+  if(mode!=='aav')rows.push(['Evans Blue',f(p.ebConc)+' mg/mL',f(r.ebDose)+' mg/kg',fmt(r.ebVolume,4)+' µL',fmt(r.ebMass,4)+' mg']);
+  if(mode==='both')rows.push(['FITC-Dextran',f(p.fitcConc)+' mg/mL',f(r.fitcDose)+' mg/kg',fmt(r.fitcVolume,4)+' µL',fmt(r.fitcMass,4)+' mg']);
+  if(mode==='aav')rows.push(['AAV','Bolus','미입력','미입력','—']);
+  return rows;
+}
+function copyReport(s){
+  return ['BBB Opening  |  '+s.date+'  |  Minseok Koo','Rat '+f(s.w)+' g  |  '+names[s.mode],
+    pts(s)+'  |  DV −11.4 mm','초음파 조사  '+s.fus+'  |  총 조사 시간 '+s.duration,
+    ...rowData(s).map(r=>r.filter(cell=>cell!=='—').join('  |  ')),
+    'Heparin saline 펌프  '+f(s.p.rate)+' µL/min × 25초 → 이송량 '+fmt(s.r.stroke,4)+' µL',
+    '조사 직후 bolus  '+s.bolus+'  |  '+s.endpoint+' 희생',s.dual?dualNote:''].filter(Boolean).join('\n');
+}
+const dualNote='두 타깃의 조사 시간만 합산합니다. 주입량은 1회 기준이며, 타깃 간 이동 시간은 제외합니다.';
+function procedure(s){
+  const {r,p,mode,dur,dual,endpoint,bolus}=s;
+  return [
+    ['마취 및 고정','마취 후 랫드를 RWD 71000 자동 정위 고정 장치에 고정한다.'],
+    ['제모','두피의 털을 제거한다.'],
+    ['두피 절개',mode==='aav'?'두피를 가위로 세로로 길게 절개하고 겸자로 벌려 타깃 부위를 노출한다.':'두피를 절개해 타깃 부위의 두개골을 노출한다.'],
+    ['Bregma 설정','콜리메이터에 자석식 정렬 니들을 부착하고 끝을 Bregma에 맞춰 프레임의 영점을 설정한다.'],
+    ['니들 분리 및 젤 도포','변환자를 충분히 들어 올려 정렬 니들을 분리하고 콜리메이터 끝과 두개골에 초음파 젤을 바른다.'],
+    ['타깃 이동',s.targets.map((t,i)=>'T'+(i+1)+'  '+point(t)).join('   /   ')],
+    ['DV 설정','Bregma 기준 DV −11.4 mm로 내려 콜리메이터와 두개골의 접촉을 확인한다.'],
+    ['카테터 고정','꼬리정맥에 PE-10 카테터(25 cm)를 삽입하고 Loctite로 고정한다.'],
+    ['개통 확인','Heparin saline 약 100 µL를 주입하며 저항 없이 흐르는지 확인한다.'],
+    ['Microbubble 충전','Harvard 정밀 펌프로 PE-10 튜브(65 cm)에 Microbubble '+fmt(r.mbVolume,4)+' µL를 미리 채운다.'],
+    ['펌프 주입','바로 두 번째 펌프로 Heparin saline을 '+f(p.rate)+' µL/min으로 25초간 밀어 넣는다.'],
+    ['초음파 조사','펌프를 끄는 즉시 '+(dual?'조사를 시작한다. T1과 T2에서 각각 '+dur+'씩 조사한다.':'초음파 조사를 시작하고 '+dur+'간 유지한다.')],
+    ['Bolus 주입',(dual?'마지막 조사':'조사')+' 종료 직후 '+(mode==='both'?bolus+' 순서로 주입한다.':mode==='aav'?'AAV를 일시 주입한다.':'Evans Blue '+fmt(r.ebVolume,4)+' µL를 일시 주입한다.')],
+    ['카테터 제거','Heparin saline을 소량 추가로 주입하고 충분히 기다린 후 카테터를 제거한다.'],
+    ['희생 시점',names[mode]+' 주입 '+endpoint+'에 희생한다.']
+  ];
+}
+function stepsHTML(s){
+  const steps=procedure(s);
+  return [[0,3,'준비'],[3,7,'정렬'],[7,11,'정맥 주입'],[11,15,'조사 및 후속 절차']].map(([a,b,title])=>
+    '<div class="stepset"><h4>'+title+'</h4><ol start="'+(a+1)+'">'+steps.slice(a,b).map(([label,desc],i)=>
+    '<li><span class="num">'+String(i+a+1).padStart(2,'0')+'</span><b>'+label+'</b><span>'+desc+'</span></li>').join('')+'</ol></div>').join('');
+}
+function timeline(s){
+  const segments=[
+    ['prep','마취·고정','제모 및 절개','실험 준비'],
+    ['aim','정렬','T1'+(s.dual?' · T2':''),'Bregma 설정'],
+    ['line','정맥로 확보','개통 확인','카테터 삽입'],
+    ['load','MB 충전',fmt(s.r.mbVolume,4)+' µL','Harvard 펌프'],
+    ['push','펌프 주입','25초','Saline 이송'],
+    ['son','초음파 조사',s.fus,'펌프 정지 즉시'],
+    ['bol','Bolus',s.mode==='aav'?'AAV':s.mode==='eb'?'Evans Blue':'EB → FITC','조사 종료 즉시'],
+    ['end','희생','투여 '+s.endpoint,'카테터 제거']
+  ];
+  const note=s.dual?dualNote:'단계별 폭은 소요 시간과 무관합니다. 희생 시점은 bolus 주입 기준입니다.';
+  const sum=s.dual?('총 조사 '+s.duration):('시작 후 '+timeLabel(PUMP_SECONDS+s.seconds));
+  return '<div class="timeflow">'+segments.map(([c,l,d,t])=>'<div class="phase '+c+'"><div class="event">'+t+'</div><div class="segment"><b>'+l+'</b><span>'+d+'</span></div></div>').join('')+'</div>'+
+   '<div class="time-foot"><span><strong>0초</strong> 펌프 시작</span><span><strong>25초</strong> 펌프 정지 · FUS 시작</span><span><strong>'+sum+'</strong> '+(s.dual?'마지막 조사 직후 bolus':'FUS 종료 · bolus 시작')+'</span></div>'+
+   '<p class="caption">'+note+'</p>';
+}
+// All views are schematics. Only the signed target positions use a coordinate scale.
+function svg(w,h,body,label){
+ return '<svg class="diagram" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'">'+body+'</svg>';
+}
+function label(x,y,str,size=13,colour='#36585c',anchor='middle',weight=600){
+ return '<text x="'+x+'" y="'+y+'" fill="'+colour+'" font-weight="'+weight+'" font-size="'+size+'" text-anchor="'+anchor+'">'+str+'</text>';
+}
+function arrow(x,y,X,Y,color='#027b70',width=2.4){
+ const a=Math.atan2(Y-y,X-x)*180/Math.PI;
+ return '<g transform="translate('+X+' '+Y+') rotate('+a+')"><path d="M-'+Math.hypot(X-x,Y-y)+' 0H-6" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round"/><path d="M0 0L-8-4.6V4.6Z" fill="'+color+'"/></g>';
+}
+function device(x,y,ghost=false){
+ return '<g transform="translate('+x+' '+y+')" stroke-linejoin="round">'+(ghost?
+ '<path d="M-57-68H57V-45L30-7V0H-30V-7L-57-45Z" stroke="#78a5ac" fill="#e3eef0" opacity=".72" stroke-dasharray="5 4" stroke-width="1.6"/>':
+ '<path fill="#49646d" d="M-51-62H51V-39L31-9H-31L-51-39Z"/><path d="M-48-43L-30-12H-20L-29-43Z" fill="#70919a"/><path d="M46-43 29-11H21L28-43" fill="#223c47"/><rect x="-57" y="-68" width="114" height="27" rx="6" fill="#284650"/><path d="M-50-62H50M-50-56H50" stroke="#58747c" stroke-width="2"/><rect x="-35" y="-13" width="70" height="10" rx="3" fill="#24454f"/><rect x="-32" y="-5" width="64" height="5" rx="2.5" fill="#06a793"/><rect x="-20" y="-13" width="40" height="13" fill="#8cb2b7" opacity=".5"/>')+'</g>';
+}
+function needle(x,y){
+ return '<g transform="translate('+x+' '+y+')"><rect x="-39" y="0" width="78" height="11" rx="4" fill="#c4d3d7" stroke="#66868f" stroke-width="1.2"/><rect x="-29" y="1" width="11" height="5" rx="1" fill="#018774"/><rect x="18" y="1" width="11" height="5" rx="1" fill="#018774"/><path d="M-20 11H20L10 25L0 54L-10 25Z" fill="#a2b6bd" stroke="#4c6d77" stroke-width="1.4" stroke-linejoin="round"/><path d="M-14 12H-3L0 47L-9 23Z" fill="#f0f6f7"/></g>';
+}
+function skull(){
+ return '<path d="M8 161Q130 118 252 161V176Q130 137 8 176Z" fill="#f2dcaf" stroke="#aa8450" stroke-width="1.6"/><path d="M8 179Q130 141 252 179" fill="none" stroke="#dfa693" stroke-width="4" opacity=".8"/><path d="M46 157Q125 134 214 157" stroke="#fff4d9" stroke-dasharray="4 3" stroke-width="3" fill="none"/>';
+}
+function alignmentArt(n){
+ let v=skull(),name='';
+ if(n===1){
+    name='니들 끝을 Bregma에 접촉해 좌표 설정';
+    v+=device(130,85)+needle(130,85)+label(37,77,'링 자석',12,'#01766a')+'<path d="M17 83H98" stroke="#078875" stroke-width="1.6"/>'+'<path d="M130 8V157" stroke="#00907d" stroke-dasharray="4 4" opacity=".6"/><path d="M174 85H188M144 139H188" stroke="#5c8086" stroke-dasharray="3 3"/>'+arrow(184,110,184,85,'#426b78',1.55)+arrow(184,109,184,139,'#426b78',1.55)+label(190,109,'11.4',13,'#294d54','start')+label(190,124,'mm',11,'#476870','start')+'<path d="M129 139H86L68 121H17" fill="none" stroke="#ac6338" stroke-width="1.5"/><circle cx="130" cy="139" r="4.5" stroke="white" stroke-width="1.4" fill="#cf5e2a"/>'+label(44,115,'Bregma',13,'#a14c22');
+ }else if(n===2){
+    name='변환자를 올리고 니들을 분리한 후 양쪽에 젤 도포';
+    v+=device(100,79)+arrow(28,90,28,25)+needle(209,65)+arrow(148,92,185,92,'#72959b',1.8)+
+    '<path d="M69 80Q85 91 101 87T131 80Z M94 141Q111 137 120 130T142 131Q149 136 169 141Q132 136 94 141" fill="#63c9ed" stroke="#2793c0" stroke-width="1.5"/><path d="M115 132L86 113H27" stroke="#187ea2" fill="none" stroke-width="1.5"/>'+label(54,107,'젤 도포',13,'#187496')+label(202,53,'니들 분리',12,'#36585c');
+ }else{
+    name='니들을 제거한 콜리메이터와 두개골 사이 젤 접촉';
+    v+=device(125,80,true)+device(125,134)+
+      '<path d="M92 134H158L164 141Q126 137 87 142Z" fill="#76d8f3" stroke="#2397be" stroke-width="1.4"/><path stroke="#92abb0" d="M154 80H204M161 134H204" stroke-dasharray="4 3"/>'+arrow(200,82,200,134,'#006f62',2.7)+label(211,52,'DV',13,'#006f62')+label(220,69,'−11.4 mm',13,'#006f62')+label(39,126,'접촉면',12,'#187496')+'<path d="M30 131H68L103 137" stroke="#187ea2" stroke-width="1.4" fill="none"/>';
+ }
+ return svg(260,185,v,name);
+}
+function targetGraphic(targets){
+ const x0=125,y0=94,range=Math.max(4,...targets.flatMap(t=>[Math.abs(t.ap)*1.5,Math.abs(t.ml)]));
+ const u=91/(range+.7);
+ let body='<rect x="8" y="7" width="244" height="171" rx="10" fill="#eff6f7"/>';
+ for(let i=-5;i<=5;i++)body+='<path d="M'+(x0+19*i)+' 18V169" stroke="#d5e5e6"/>';
+ for(let j=-4;j<=4;j++)body+='<path d="M18 '+(y0+19*j)+'H242" stroke="#d5e5e6"/>';
+ body+=arrow(15,y0,243,y0,'#78939b',1.2)+arrow(x0,174,x0,12,'#78939b',1.2)+
+ label(134,22,'+AP',12,'#355660','start')+label(242,86,'+ML',12,'#355660','end');
+ const xy=targets.map(t=>[x0+t.ml*u,y0-t.ap*u]);
+ xy.forEach(([x,y],i)=>{
+   const c=i?'#884fb2':'#047e72';
+   body+='<path d="M125 94H'+x+'V'+y+'" fill="none" stroke="'+c+'" stroke-dasharray="4 3" stroke-width="1.7"/>';
+ });
+ body+='<circle cx="125" cy="94" r="4.7" fill="#253d4a" stroke="#fff" stroke-width="1.4"/>';
+ const left=xy[0][0]>=x0;
+ body+=label(left?114:136,85,'Bregma',12,'#415761',left?'end':'start');
+ xy.forEach(([x,y],i)=>{
+   const c=i?'#884fb2':'#047e72',tight=xy.length>1 && Math.hypot(xy[0][0]-xy[1][0],xy[0][1]-xy[1][1])<28;
+   const dx=tight?(x>213?-21:x<44?21:(i?22:-22)):(x>201?-21:21),dy=tight?(x>213||x<44?(i?19:-19):(y<50?21:-21)):(y<55||y>92&&y<135?17:-14);
+   body+='<path d="M'+x+' '+y+'l'+dx+' '+dy+'" stroke="'+c+'" stroke-width="1.3"/><circle cx="'+x+'" cy="'+y+'" r="'+(tight&&i===0?8:5.6)+'" fill="'+c+'" stroke="white" stroke-width="1.7"/><rect x="'+(x+dx-12)+'" y="'+(y+dy-9)+'" width="24" height="18" rx="5" fill="'+c+'"/>'+label(x+dx,y+dy+4.2,'T'+(i+1),12,'white');
+ });
+ return svg(260,185,body,'Bregma 기준 '+targets.map(point).join(', '));
+}
+function alignHTML(s){
+ const items=[
+  ['Bregma 영점 설정',alignmentArt(1),'자석식 니들을 장착하고 끝을 Bregma에 맞춰 영점을 설정합니다.'],
+  ['상승 및 젤 도포',alignmentArt(2),'변환자를 올리고 니들을 분리한 뒤 콜리메이터 끝과 두개골에 젤을 바릅니다.'],
+  ['AP / ML 이동',targetGraphic(s.targets),s.targets.map((t,i)=>'<strong class="pos'+i+'">T'+(i+1)+'</strong> '+point(t)).join('<br>')],
+  ['DV 위치 설정',alignmentArt(4),'Bregma 기준 <strong>DV −11.4 mm</strong>로 내려 콜리메이터의 접촉을 확인합니다.']
+ ];
+ return '<div class="align-grid">'+items.map(([title,draw,desc],i)=>'<figure class="al"><h4><span>'+(i+1)+'</span>'+title+'</h4>'+draw+'<figcaption>'+desc+'</figcaption></figure>').join('')+
+ '</div><p class="caption">11.4 mm는 정렬 니들 구조의 전체 높이입니다. 좌표도는 +AP를 위쪽, +ML을 오른쪽으로 표시한 개념도입니다.</p>';
+}
+function syringePump(second){
+ const a=second?'#cb5652':'#456dcc',b=second?'#943d3b':'#314e92',fill=second?'#b2e9f5':'#ffdaa3';
+ return '<g><rect x="17" y="69" width="132" height="41" rx="6" fill="'+b+'"/><path d="M27 59H142L151 75Q152 79 145 79H20Q15 79 17 75Z" fill="'+a+'"/>'+
+  '<rect x="20" y="80" width="127" height="27" rx="5" fill="'+a+'"/><rect x="27" y="85" width="56" height="16" rx="3" fill="#233f4b"/>'+
+  '<path d="M32 93H41L44 89L48 96L52 90L56 93H76" fill="none" stroke="#8ef6ce" stroke-width="1.4"/>'+
+  '<circle cx="99" cy="93" r="4" fill="#ffd48a"/><circle cx="113" cy="93" r="4" fill="#e9f8fa"/><rect x="124" y="89" width="14" height="8" rx="2" fill="#233f4b"/>'+
+  '<rect x="30" y="27" width="10" height="42" rx="2" fill="#3c5261"/><rect x="38" y="45" width="38" height="7" rx="2" fill="#8ca6b1"/>'+
+  '<path d="M65 37H140V43H158V54H140V60H65Z" fill="'+fill+'" stroke="#4a7380" stroke-width="1.8"/><path d="M65 32V65M73 38V59" stroke="#294b5b" stroke-width="4"/>'+
+  '<path d="M85 37v6M95 37v8M105 37v6M115 37v8M125 37v6" stroke="#4e7380" stroke-width="1.2"/>'+
+  '<rect x="114" y="47" width="13" height="24" rx="3" fill="#435968"/></g>';
+}
+function pumpArt(second){
+ const start=second?413:251;
+ let v='<path d="M158 48.5H575" stroke="#497d91" stroke-linecap="round" stroke-width="23"/><path d="M158 48.5H575" stroke="#c7eef7" stroke-linecap="round" stroke-width="19"/><rect x="397" y="33" width="13" height="31" rx="3" fill="#8eb4c2" stroke="#557e8d"/><path d="M585 49H613" stroke="#5a8492" stroke-width="6"/>'+
+  '<path d="M605 82Q592 63 610 49T627 18" fill="none" stroke="#f0b7a6" stroke-width="18" stroke-linecap="round"/><path d="M605 82Q592 63 610 49T627 18" stroke="#8f687e" fill="none" stroke-width="3"/>'+
+  '<path d="M161 29V23H396V29M410 29V23H578V29" fill="none" stroke="#6a909d" stroke-width="1.35"/>'+
+  label(277,16,'PE-10 · 65 cm',15)+label(493,16,'PE-10 · 25 cm',15)+syringePump(second);
+ for(let i=0;i<9;i++){
+    const x=start+i*10.8,y=i%2===0?46:51;
+    v+='<circle cx="'+x+'" cy="'+y+'" r="5.6" fill="#ffc567" stroke="#ac6418" stroke-width="1.6"/><circle cx="'+(x-1.5)+'" cy="'+(y-1.8)+'" r="1.6" fill="#fff1c5"/>';
+ }
+ if(second){
+  v+=arrow(183,48,376,48,'#007d78',4)+arrow(518,48,573,48,'#007d78',3.2)+label(285,89,'Heparin saline',16,'#08766d')+label(462,89,'MB 이동',15,'#a75b10');
+ }else{
+  v+=arrow(171,48,231,48,'#a96311',3)+label(296,89,'Microbubble',16,'#995611')+label(481,89,'꼬리정맥 카테터',15);
+ }
+ v+=label(596,106,'Tail vein',14,'#845361');
+ return svg(644,119,v,second?'두 번째 펌프에서 헤파린 생리식염수로 미세기포 이송':'Harvard 정밀 펌프에서 긴 PE-10 튜브로 미세기포 충전');
+}
+function pumpsHTML(s){
+ const q=fmt(s.r.mbVolume,4),rate=f(s.p.rate),stroke=fmt(s.r.stroke,4);
+ return '<div class="pump-row"><div><h4><span class="pump-tag blue">1</span> Harvard 정밀 펌프</h4><p>긴 PE-10 튜브에 Microbubble <strong>'+q+' µL</strong>를 미리 채웁니다.</p></div>'+pumpArt(false)+'</div>'+
+ '<div class="pump-row"><div><h4><span class="pump-tag red">2</span> 주입 펌프</h4><p>Heparin saline을 <strong>'+rate+' µL/min</strong>으로 <strong>25초</strong>간 밀어 넣고 펌프를 끄면서 FUS를 시작합니다.</p></div>'+pumpArt(true)+'</div>'+
+ '<div class="pump-note"><b>펌프 이송량</b> '+rate+' µL/min × 25초 ÷ 60초/min = <strong>'+stroke+' µL</strong></div>'+
+ '<p class="caption">이송량은 펌프가 밀어낸 부피입니다. MB 충전량과 개통 확인용 약 100 µL는 별도로 표시합니다. 튜브 길이와 기포 위치는 실제 비율과 다를 수 있습니다.</p>';
+}
+function header(s,title,n){
+ return '<div class="p-head"><div><div class="p-over">Minseok Koo &nbsp; / &nbsp; BBB Opening</div><h2>'+title+'</h2></div><div class="p-head-right"><b>'+s.date+'</b><div>Rat '+f(s.w)+' g &nbsp; · &nbsp; '+names[s.mode]+'</div></div></div>';
+}
+function footer(n){
+ return '<div class="p-foot"><span>Minseok Koo &nbsp; · &nbsp; BBB Opening</span><b>0'+n+' &nbsp; / &nbsp; 02</b></div>';
+}
+function papers(s){
+ const first=header(s,'Rat 실험 프로토콜',1)+
+ '<div class="p-summary"><div><b>타깃</b> '+pts(s)+'</div><div><b>DV</b> −11.4 mm</div><div><b>FUS</b> '+s.fus+'</div></div>'+
+ '<table class="p-table"><thead><tr><th>시약</th><th>농도 / 준비</th><th>체중당 용량</th><th>1회 부피</th><th>총 질량</th></tr></thead><tbody>'+
+ rowData(s).map(row=>'<tr>'+row.map(item=>'<td>'+item+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+
+ '<h3>실험 흐름</h3>'+timeline(s)+'<h3>실험 절차</h3>'+stepsHTML(s);
+ const second=header(s,'정렬 및 주입 도식',2)+
+ '<h3>Bregma 기준 정렬 <span>RWD 71000 · 자석식 정렬 니들</span></h3>'+alignHTML(s)+
+ '<h3>Microbubble 주입 <span>PE-10 · 시린지 펌프 2대</span></h3>'+pumpsHTML(s)+
+ '<div class="p-end"><strong>펌프 정지 즉시</strong> FUS '+s.fus+' &nbsp; / &nbsp; <strong>조사 직후</strong> '+s.bolus+'</div>';
+ return [first,second].map((x,i)=>'<article class="page"><div class="p-in">'+x+'</div>'+footer(i+1)+'</article>').join('');
+}
+const $=id=>document.getElementById(id);
+const txt=(id,value)=>{$(id).textContent=value};
+const weight=$('weight'), slider=$('slider'), form=$('setup-form'),setup=$('setup');
+const saved=JSON.parse($('preset').textContent);
+let params={...DEFAULTS,...saved.params},current=null,session=null;
+const original={
+ head:['meta[charset]','meta[name=viewport]','meta[name=theme-color]','title','#calculator-style'].map(s=>document.head.querySelector(s).outerHTML).join('\n'),
+ body:['header.bar','main.main','#setup','#copy-fallback','#paper-view','#toast'].map(s=>document.querySelector(s).outerHTML).join('\n'),
+ code:$('app').outerHTML
+};
+let toastTimeout;
+function notify(msg){
+  clearTimeout(toastTimeout);
+  txt('toast',msg);
+  $('toast').classList.add('show');
+  toastTimeout=setTimeout(()=>{$('toast').classList.remove('show');},2350);
+}
+function writeLines(id,rows){
+  const block=$(id);
+  block.replaceChildren();
+  rows.forEach((row,i)=>{
+    if(i) block.append(document.createElement('br'));
+    block.append(document.createTextNode(row));
+  });
+}
+
+function renderMath(){
+ if(!current)return;
+ const {w,p,r}=current;
+ txt('explain-note','체중 '+f(w)+' g ('+f(r.kg)+' kg) 기준입니다. 계산은 반올림 전 값으로 진행합니다.');
+ writeLines('mb-math',[
+   '충전량 = '+f(p.mb)+' mL/kg × '+f(r.kg)+' kg × 1,000 µL/mL = '+fmt(r.mbVolume,4)+' µL',
+   '펌프 이송량 = '+f(p.rate)+' µL/min × 25초 ÷ 60초/min = '+fmt(r.stroke,4)+' µL',
+   '펌프 작동 시간은 25초로 고정됩니다. Microbubble 용량을 바꿔도 이 시간은 변하지 않습니다.'
+ ]);
+ for(const [name,dose,mass,vol,conc] of [['eb',p.ebTarget,r.ebMass,r.ebVolume,p.ebConc],['fitc',r.fitcDose,r.fitcMass,r.fitcVolume,p.fitcConc]]){
+   const lines=['총 질량 = '+f(dose)+' mg/kg × '+f(r.kg)+' kg = '+fmt(mass,4)+' mg',
+    '주입량 = '+fmt(mass,4)+' mg ÷ '+f(conc)+' mg/mL × 1,000 µL/mL ≈ '+fmt(vol,4)+' µL'];
+   if(name==='fitc')lines.unshift('체중당 용량 = '+f(p.fitcTarget)+' g/kg = '+f(dose)+' mg/kg');
+   writeLines(name+'-math',lines);
+ }
+}
+function setRange(w,adjust){
+  if(adjust || !$('ticks').childElementCount){
+    const low=w<100 ? 0.1 : 100;
+    const high=w>600 ? Math.min(9999.9,Math.ceil(w/500)*500) : 600;
+    const key=low+'-'+high;
+    if($('ticks').dataset.scale!==key){
+      slider.min=String(low);slider.max=String(high);
+      $('ticks').dataset.scale=key;
+      $('ticks').replaceChildren();
+      const count=high>600? 4:low===100?5:6;
+      for(let i=0;i<=count;i++){
+        const tick=document.createElement('div'), label=document.createElement('span');
+        tick.className='tick';
+        const num=low+(high-low)*i/count;
+        label.textContent=(i===0||i===count?String(num):String(Math.round(num)))+(i===0 || i===count ? ' g':'');
+        tick.append(label);$('ticks').append(tick);
+      }
+    }
+  }
+  slider.value=w;
+  slider.setAttribute('aria-valuetext',fmt(w,1)+' g');
+  $('track').style.setProperty('--fill',((w-Number(slider.min))/(Number(slider.max)-Number(slider.min))*100)+'%');
+}
+function fitOutputs(){
+  for(const item of document.querySelectorAll('.volume output')){
+    const len=item.textContent.replaceAll(',','').replaceAll('.','').length;
+    item.style.fontSize=len<5?'':'min('+(len>7?'1.32rem':len>5?'1.68rem':'2.1rem')+', '+(len>7?'4vw':len>5?'5vw':'6vw')+')';
+  }
+}
+
+const coordIDs=['ap1','ml1','ap2','ml2'];
+function validField(field){
+  return field.validity.valid && Number.isFinite(field.valueAsNumber) && !/e/i.test(field.value);
+}
+function coordValues(){
+ return coordIDs.map((id,i)=>validField($(id))?$(id).valueAsNumber:POSITION[i]);
+}
+function getSession(){
+ const dual=$('dual').checked;
+ for(const id of coordIDs) $(id).closest('label').classList.toggle('positive',$(id).valueAsNumber>0);
+ $('t2-block').disabled=!dual;
+ const seconds=Number(($('duration').valueAsNumber*Number($('time-unit').value)).toFixed(6));
+ const goodTime=validField($('duration'))&&seconds>0;
+ txt('time-echo',goodTime?($('time-unit').value==='60'?f(seconds)+'초':timeLabel(seconds)):'');
+ const dateOK=$('exp-date').validity.valid && $('exp-date').value!=='';
+ const coordOK=coordIDs.slice(0,dual?4:2).every(id=>validField($(id)));
+ const problem=!current?'체중과 Microbubble 용량을 확인해 주세요.':!dateOK?'실험 날짜를 입력해 주세요.':!goodTime?'조사 시간을 0보다 큰 값으로 입력해 주세요.':!coordOK?'선택한 타깃의 AP와 ML 좌표를 모두 입력해 주세요.':'';
+ txt('invalid',problem);
+ $('invalid').hidden=!problem;
+ $('live-protocol').hidden=!!problem;
+ ['copy','offline','print-sheet','end-print'].forEach(id=>$(id).disabled=!!problem);
+ if(problem){$('papers').replaceChildren();txt('target-note','');return null}
+ const cs=coordValues();
+ const ts=[{ap:cs[0],ml:cs[1]}];
+ if(dual)ts.push({ap:cs[2],ml:cs[3]});
+ return state(current.w,current.p,$('exp-date').value,$('mode').value,seconds,ts);
+}
+function renderPlan(){
+ session=getSession();
+ const mode=$('mode').value;
+ for (const [key,off] of [['eb',mode==='aav'],['fitc',mode!=='both']]){
+   const card=document.querySelector('.card.'+key);
+   card.classList.toggle('unused',off);
+   card.querySelector('h2').setAttribute('aria-label',(key==='eb'?'Evans Blue':'FITC-Dextran')+(off?' (미사용)':''));
+ }
+ if(!session) return;
+ const s=session;
+ const msg=s.dual?dualNote:'타깃 1곳 · DV −11.4 mm · 조사 '+s.dur;
+ txt('target-note',msg+(s.mode==='aav'?' AAV 주입량은 미입력으로 표시됩니다.':''));
+ txt('stamp',s.date+'  ·  Rat '+f(s.w)+' g');txt('flow-mode',names[s.mode]);
+ $('timeline').innerHTML=timeline(s);$('align').innerHTML=alignHTML(s);
+ $('pumps').innerHTML=pumpsHTML(s);$('steps').innerHTML=stepsHTML(s);
+ txt('step-title',s.targets.length+'개 타깃 · 총 조사 '+s.duration);
+ txt('summary',s.date+'  ·  '+names[s.mode]+'  ·  '+s.endpoint+' 희생');
+}
+function render(adjust=true){
+ const w=weight.valueAsNumber,raw=weight.value,mb=$('mb-dose');
+ const valid=validField(weight),goodMB=validField(mb)&&mb.valueAsNumber>0;
+ weight.style.width=Math.min(6.8,Math.max(3,raw.length+0.14-(raw.includes('.')?0.5:0)))+'ch';
+ document.querySelector('.hero').classList.toggle('long',raw.length>=5);
+ $('weight-error').hidden=valid;
+ weight.setAttribute('aria-invalid',String(!valid));mb.setAttribute('aria-invalid',String(!goodMB));
+ $('mb-error').hidden=goodMB;
+ $('minus').disabled=!valid||w<1.1;
+ $('plus').disabled=!valid||w>9998.9;
+ $('math-rows').hidden=!(valid&&goodMB);
+ if(goodMB)params.mb=mb.valueAsNumber;
+ const p=params;
+ txt('mb-sub',f(p.rate)+' µL/min');txt('eb-sub',f(p.ebConc)+' mg/mL');txt('fitc-sub',f(p.fitcConc)+' mg/mL');
+ const changed=Object.keys(DEFAULTS).some(k=>p[k]!==DEFAULTS[k]);
+ $('open-setup').classList.toggle('changed',changed);
+ txt('set-label',changed?'실험 조건 · 변경됨':'실험 조건');
+ if(valid){
+   setRange(w,adjust);txt('scale-weight',String(w)+' g');txt('weight-error','');
+ }else{
+   txt('scale-weight','—');txt('weight-error',weight.validity.stepMismatch?'체중은 소수점 첫째 자리까지 입력해 주세요.':'체중을 0.1~9,999.9 g 범위로 입력해 주세요.');
+ }
+ current=null;
+ if(!valid||!goodMB){
+   txt('explain-note','체중과 Microbubble 용량을 확인해 주세요.');
+   for(const k of ['mb-volume','eb-volume','fitc-volume','eb-dose','fitc-dose','mb-time','eb-mass','fitc-mass'])txt(k,'—');
+ }else{
+   const r=calculate(w,p);current={w,p:{...p},r};
+   txt('mb-volume',fmt(r.mbVolume,4));txt('mb-time','25초');
+   txt('eb-volume',fmt(r.ebVolume,4));txt('eb-dose',f(r.ebDose)+' mg/kg');txt('eb-mass',fmt(r.ebMass,4)+' mg');
+   txt('fitc-volume',fmt(r.fitcVolume,4));txt('fitc-dose',f(r.fitcDose)+' mg/kg');txt('fitc-mass',fmt(r.fitcMass,4)+' mg');
+   if($('equations').open)renderMath();
+ }
+ fitOutputs();renderPlan();
+}
+function setWeight(w,adjust=true){weight.value=String(Math.round(w*10)/10);render(adjust)}
+weight.addEventListener('input',()=>render());
+weight.addEventListener('change',()=>{if(current) setWeight(current.w)});
+weight.addEventListener('keydown',event=>{if(event.key==='Enter' && current) weight.blur()});
+$('edit-box').addEventListener('click',event=>{if(event.target!==weight){weight.focus();weight.select()}});
+weight.addEventListener('focus',()=>weight.select());
+$('minus').addEventListener('click',()=>{if(validField(weight))setWeight(weight.valueAsNumber-1)});
+$('plus').addEventListener('click',()=>{if(validField(weight))setWeight(weight.valueAsNumber+1)});
+$('reset-weight').addEventListener('click',()=>{setWeight(WEIGHT0);notify('체중을 216 g으로 초기화했어요.')});
+let dragging=false;
+slider.addEventListener('pointerdown',()=>{dragging=true});
+for(const type of ['pointerup','pointercancel','blur']) window.addEventListener(type,()=>{dragging=false});
+slider.addEventListener('input',()=>{
+  const v=slider.valueAsNumber;
+  const rounded=Math.max(Number(slider.min),Math.min(Number(slider.max),Math.round(v)));
+  setWeight(dragging?rounded:v,false);
+});
+$('equations').addEventListener('toggle',()=>{
+  txt('math-label',$('equations').open?'계산식 접기':'계산식 보기');
+  if($('equations').open)renderMath();
+});
+
+function fillForm(p){Object.keys(DEFAULTS).forEach(k=>{form.elements.namedItem(k).value=p[k]})}
+$('open-setup').onclick=()=>{fillForm(params);setup.showModal()};
+$('close-setup').onclick=$('cancel').onclick=()=>setup.close();
+$('defaults').onclick=()=>fillForm(DEFAULTS);
+form.addEventListener('submit',event=>{
+ event.preventDefault();if(!form.reportValidity())return;
+ const next={};
+ for(const k of Object.keys(DEFAULTS))next[k]=form.elements.namedItem(k).valueAsNumber;
+ params=next;$('mb-dose').value=params.mb;
+ setup.close();render();notify('실험 조건을 적용했어요.');
+});
+$('mb-dose').addEventListener('input',()=>render(false));
+$('mb-dose').addEventListener('focus',()=>$('mb-dose').select());
+for(const id of [...coordIDs,'duration','exp-date','mode','dual'])$(id).addEventListener('input',renderPlan);
+let oldUnit=60;
+$('time-unit').addEventListener('change',()=>{
+ const newUnit=Number($('time-unit').value);
+ if(validField($('duration'))) $('duration').value=String(Number(($('duration').valueAsNumber*oldUnit/newUnit).toFixed(8)));
+ oldUnit=newUnit;renderPlan();
+});
+$('today').onclick=()=>{$('exp-date').value=todayKR();renderPlan()};
+$('copy').onclick=async()=>{
+ if(!session)return;
+ const text=copyReport(session);
+ try{await navigator.clipboard.writeText(text);notify('계산 결과와 실험 조건을 복사했어요.')}
+ catch{
+   const field=$('copy-text'), dialog=$('copy-fallback');
+   field.value=text;dialog.showModal();field.focus();field.select();
+   try{if(document.execCommand('copy')){dialog.close();notify('계산 결과를 복사했어요.')}}catch{}
+ }
+};
+$('close-copy').onclick=()=>$('copy-fallback').close();
+$('offline').onclick=()=>{
+ if(!session)return;
+ const s=session;
+ const data=JSON.stringify({w:s.w,params:s.p,mode:s.mode,seconds:s.seconds,unit:oldUnit,dual:s.dual,coords:coordValues(),iso:s.iso===todayKR()?null:s.iso});
+ const html='<!doctype html>\n<html lang="ko"><head>\n'+original.head+'\n</head><body>\n'+original.body+
+   '\n<script type="application/json" id="preset">'+data+'<\/script>\n'+original.code+'\n</body></html>';
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+ a.download='BBB_Opening_'+s.iso+'_'+s.w+'g.html';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+let restoreY=0,originButton=null;
+const baseTitle=document.title;
+function fitSheets(){
+ const scale=Math.min(1,(document.documentElement.clientWidth-22)/(210*96/25.4));
+ $('papers').style.setProperty('--preview-scale',String(scale));
+}
+function printContent(){
+ $('papers').innerHTML=session?papers(session):'<p>실험 설정의 빈 항목이나 잘못된 값을 수정한 후 다시 인쇄해 주세요.</p>';
+}
+function preview(event){
+ if(!session)return;
+ originButton=event.currentTarget;restoreY=window.scrollY;
+ printContent();document.body.classList.add('preview');
+ document.title='BBB_Opening_'+session.iso+'_'+session.w+'g';
+ fitSheets();window.scrollTo(0,0);$('back').focus({preventScroll:true});
+}
+function closePreview(){
+ if(!document.body.classList.contains('preview'))return;
+ document.body.classList.remove('preview');document.title=baseTitle;
+ if(originButton)originButton.focus({preventScroll:true});window.scrollTo(0,restoreY);
+}
+$('print-sheet').onclick=$('end-print').onclick=preview;
+$('back').onclick=closePreview;$('confirm-print').onclick=()=>window.print();
+window.addEventListener('resize',fitSheets);
+window.addEventListener('beforeprint',printContent);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePreview()});
+$('exp-date').value=saved.iso||todayKR();
+$('mode').value=saved.mode||'both';
+$('dual').checked=!!saved.dual;
+$('mb-dose').value=params.mb;
+oldUnit=saved.unit||60;$('time-unit').value=String(oldUnit);
+$('duration').value=String(Number(((saved.seconds??60)/oldUnit).toFixed(8)));
+coordIDs.forEach((id,i)=>$(id).value=(saved.coords||POSITION)[i]);
+setWeight(saved.w??WEIGHT0);
+
+</script>
+</body>
+</html>
